@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 BCPFFA Pension Summary &amp; Visualizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        manulife: {
+                            DEFAULT: '#007a3e', // Classic Manulife Green
+                            light: '#00a758',
+                            dark: '#005c2e',
+                            slate: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts (Inter & Space Grotesk) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Custom scrollbar styling */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+        /* Active stack card pulse styling */
+        .glow-active {
+            box-shadow: 0 0 15px rgba(29, 78, 216, 0.45);
+        }
+        /* Display font styling helper */
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Brand Header -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-850 to-slate-900 border-b border-emerald-800/30 shadow-lg text-white">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <!-- BCPFFA Logo Container displaying custom vector logo -->
+                    <div class="bg-white p-1 rounded-2xl shadow-md shrink-0 border border-emerald-500/10 flex items-center justify-center min-w-[76px] min-h-[76px]">
+                        <div class="h-16 w-16 flex items-center justify-center">
+                            <svg class="h-14 w-14 drop-shadow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" rx="20" fill="#065f46"></rect>
+                                <circle cx="50" cy="50" r="46" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 2"></circle>
+                                <path d="M22 78 L78 22 M78 22 L72 16 L66 22 M22 78 L28 84 L34 78" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"></path>
+                                <path d="M78 78 L22 22 M22 22 L16 28 L22 34 M78 78 L84 72 L78 66" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"></path>
+                                <g filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.3))">
+                                    <path d="M50 32 L36 14 C43 12 57 12 64 14 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"></path>
+                                    <path d="M50 68 L36 86 C43 88 57 88 64 86 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"></path>
+                                    <path d="M32 50 L14 36 C12 43 12 57 14 64 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"></path>
+                                    <path d="M68 50 L86 36 C88 43 88 57 86 64 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"></path>
+                                    <circle cx="50" cy="50" r="18" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"></circle>
+                                </g>
+                                <circle cx="50" cy="50" r="13" fill="#fbbf24"></circle>
+                                <path d="M50 41 C49 44 45 44 46 47 C44 46 42 47 43 49 C41 48 39 50 41 52 C43 52 45 51 46 53 C44 54 44 56 47 55 C47 57 48 59 50 60 C52 59 53 57 53 55 C56 56 56 54 54 53 C55 51 57 52 59 52 C61 50 59 48 57 49 C58 47 56 46 54 47 C55 44 51 44 50 41 Z" fill="#b91c1c"></path>
+                                <path d="M50 59 L50 63" stroke="#b91c1c" stroke-width="1.5" stroke-linecap="round"></path>
+                                <text x="50" y="24" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle" letter-spacing="0.5">BC</text>
+                                <text x="50" y="81" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">A</text>
+                                <text x="22" y="53" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">PF</text>
+                                <text x="78" y="53" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">FA</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[9px] bg-white/20 text-emerald-100 border border-white/10 font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                BC Professional Fire Fighters Association
+                            </span>
+                        </div>
+                        <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">
+                            2026 Retirement Income Wealth Map 
+                        </h1>
+                        <p class="text-xs text-emerald-100/80 mt-0.5 font-light flex items-center gap-2 flex-wrap">
+                            <span>As at July 1, 2026</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="bg-emerald-950/40 text-emerald-200 px-2.5 py-0.5 rounded font-mono text-xs border border-emerald-800/20">Reference: BCPFFA Pension 2026 Saverio Long Edition</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Quick Export Controls -->
+                <div class="flex flex-col gap-2.5 sm:items-end">
+                    <div class="flex gap-2">
+                        <button onclick="downloadInfographic()" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-800/40 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Download Standalone App
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Key Metrics Grid Acting as Interactive Tabs -->
+    <section class="max-w-7xl mx-auto px-4 md:px-6 mt-6 relative z-20 w-full font-sans">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Metric Tab 1: Public Pension -->
+            <button id="metric-card-oas" onclick="switchTab('cpp')" class="bg-emerald-50/80 border-emerald-300 hover:border-emerald-500 hover:bg-emerald-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="icon-container-oas" class="w-8 h-8 rounded-lg bg-white border border-emerald-200 flex items-center justify-center transition-all duration-300 group-hover:scale-110 shrink-0 shadow-sm">
+                        <span class="text-sm">🇨🇦</span>
+                    </div>
+                    <div>
+                        <span class="text-[8px] font-bold tracking-wider text-emerald-800/80 uppercase block mb-0.5">Schedules &amp; Rates</span>
+                        <span class="text-xs font-extrabold text-slate-800 group-hover:text-emerald-900 transition-colors duration-200 leading-tight block">
+                            Public CPP &amp; OAS
+                        </span>
+                    </div>
+                </div>
+                <span id="badge-oas" class="text-[8px] font-black tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0">Click</span>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            </button>
+
+            <!-- Metric Tab 2: Retirement Stack -->
+            <button id="metric-card-ympe" onclick="switchTab('pension-map')" class="bg-indigo-50/80 border-indigo-300 hover:border-indigo-500 hover:bg-indigo-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="icon-container-ympe" class="w-8 h-8 rounded-lg bg-white border border-indigo-200 text-slate-500 flex items-center justify-center text-sm transition-all duration-300 group-hover:scale-110 shrink-0 shadow-sm">📊</div>
+                    <div>
+                        <span class="text-[8px] font-bold tracking-wider text-indigo-800/80 uppercase block mb-0.5">Dynamic Stack</span>
+                        <span class="text-xs font-extrabold text-slate-800 group-hover:text-indigo-900 transition-colors duration-200 leading-tight block">
+                            Income Stack Timeline
+                        </span>
+                    </div>
+                </div>
+                <span id="badge-ympe" class="text-[8px] font-black tracking-wider text-indigo-800 bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0">Click</span>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-indigo-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            </button>
+
+            <!-- Metric Tab 3: Interactive Tax Visualizer -->
+            <button id="metric-card-rrsp" onclick="switchTab('tax-infographic')" class="bg-teal-50/80 border-teal-300 hover:border-teal-500 hover:bg-teal-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="icon-container-rrsp" class="w-8 h-8 rounded-lg bg-white border border-teal-200 text-slate-500 flex items-center justify-center text-sm transition-all duration-300 group-hover:scale-110 shrink-0 shadow-sm">📈</div>
+                    <div>
+                        <span class="text-[8px] font-bold tracking-wider text-teal-800/80 uppercase block mb-0.5">Tax Shield Simulator</span>
+                        <span class="text-xs font-extrabold text-slate-800 group-hover:text-teal-900 transition-colors duration-200 leading-tight block">
+                            Tax &amp; Pension Visualizer
+                        </span>
+                    </div>
+                </div>
+                <span id="badge-rrsp" class="text-[8px] font-black tracking-wider text-teal-800 bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0">Click</span>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-teal-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            </button>
+
+            <!-- Metric Tab 4: MPP Group 5 Pension Calculator -->
+            <button id="metric-card-mpp" onclick="switchTab('mpp-calculator')" class="bg-amber-50/80 border-amber-300 hover:border-amber-500 hover:bg-amber-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="icon-container-mpp" class="w-8 h-8 rounded-lg bg-white border border-amber-200 text-slate-500 flex items-center justify-center text-sm transition-all duration-300 group-hover:scale-110 shrink-0 shadow-sm">🧑‍🚒</div>
+                    <div>
+                        <span class="text-[8px] font-bold tracking-wider text-amber-800/80 uppercase block mb-0.5">Firefighter Modeler</span>
+                        <span class="text-xs font-extrabold text-slate-800 group-hover:text-amber-900 transition-colors duration-200 leading-tight block">
+                            MPP Group 5 Calculator
+                        </span>
+                    </div>
+                </div>
+                <span id="badge-mpp" class="text-[8px] font-black tracking-wider text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0">Click</span>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-amber-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            </button>
+
+        </div>
+    </section>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="max-w-7xl mx-auto px-4 md:px-6 py-10 flex-grow w-full font-sans">
+        
+        <!-- Active Section Description Header -->
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+            <div>
+                <h2 id="current-section-title" class="text-lg font-black tracking-tight text-slate-800 transition-all duration-300">📈 Interactive Tax &amp; Pension Visualizer</h2>
+                <p id="current-section-desc" class="text-xs text-slate-500 mt-0.5 transition-all duration-300">Simulate progressive income tax brackets, RPP pension shields, and RRSP limits in real time.</p>
+            </div>
+        </div>
+
+        <!-- TAB 1: Public Pensions Combined -->
+        <div id="content-cpp" class="tab-content hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Main Public Pensions Table -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-md border border-slate-200/60 overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/60 flex items-center justify-between">
+                        <h3 class="font-bold text-base text-slate-800">Canada Pension Plan &amp; OAS Guide</h3>
+                        <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 font-semibold px-2.5 py-1 rounded-full">2026 Unified Schedules</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <th class="p-4 border-b border-slate-200/60">Standard Metric / Benefit Type</th>
+                                    <th class="p-4 border-b border-slate-200/60">2026 Limits &amp; Payouts</th>
+                                    <th class="p-4 border-b border-slate-200/60">Qualifying Scenario</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs text-slate-600">
+                                <tr id="row-ympe">
+                                    <td class="p-4 font-semibold text-slate-800">Year's Maximum Pensionable Earnings (YMPE)</td>
+                                    <td class="p-4 font-bold text-emerald-600">$74,600.00</td>
+                                    <td class="p-4 text-slate-400">Ceiling for base CPP contribution premiums.</td>
+                                </tr>
+                                <tr id="row-ybe">
+                                    <td class="p-4 font-semibold text-slate-800">Year's Basic Exemption (YBE)</td>
+                                    <td class="p-4 font-bold text-emerald-600">$3,500.00</td>
+                                    <td class="p-4 text-slate-400">First $3,500 of earnings is completely exempt.</td>
+                                </tr>
+                                <tr id="row-cpp-rate">
+                                    <td class="p-4 font-semibold text-slate-800">Base CPP Contribution Rate (Employee)</td>
+                                    <td class="p-4 font-bold text-indigo-600">5.95%</td>
+                                    <td class="p-4 text-slate-400">Max annual employee premium: $4,230.45.</td>
+                                </tr>
+                                <tr id="row-cpp-65" class="bg-slate-50/40">
+                                    <td class="p-4 font-semibold text-slate-800">Max Monthly CPP Retirement at Age 65</td>
+                                    <td class="p-4 font-bold text-emerald-600">$1,507.65</td>
+                                    <td class="p-4 text-slate-400">Standard unreduced retirement benefit.</td>
+                                </tr>
+                                <tr id="row-cpp-60">
+                                    <td class="p-4 font-semibold text-slate-800">Max Monthly CPP Retirement at Age 60</td>
+                                    <td class="p-4 font-bold text-amber-600">$964.90</td>
+                                    <td class="p-4 text-slate-400">Reduced early pension (36% standard reduction).</td>
+                                </tr>
+                                <tr id="row-oas" class="bg-emerald-50/60 font-semibold text-slate-900 transition-all duration-300">
+                                    <td class="p-4 font-semibold text-slate-800">Basic OAS Payout (Monthly, Ages 65–74)</td>
+                                    <td class="p-4 font-bold text-blue-600">$751.97</td>
+                                    <td class="p-4 text-slate-400">July–September 2026 indexed rate for seniors 65–74.</td>
+                                </tr>
+                                <tr id="row-oas-75" class="transition-all duration-300">
+                                    <td class="p-4 font-semibold text-slate-800">Enhanced OAS Payout (Monthly, Ages 75+)</td>
+                                    <td class="p-4 font-bold text-blue-600">$827.17</td>
+                                    <td class="p-4 text-slate-400">July–September 2026 indexed rate with 10% senior boost.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Side Info Panel with Bold Deduction Rules -->
+                <div class="flex flex-col gap-6">
+                    <!-- Pension Eligibility Warning -->
+                    <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white p-6 rounded-2xl shadow-md border border-emerald-750/25">
+                        <h4 class="font-bold text-sm mb-2 text-emerald-300">Age 60 vs 65 Retirement Penalty</h4>
+                        <p class="text-xs text-slate-200 font-light leading-relaxed">
+                            Starting your retirement pension early at age 60 permanently reduces your maximum guaranteed monthly benefit by up to <strong>36%</strong>.
+                        </p>
+                        <div class="mt-4 flex items-center justify-between border-t border-emerald-850 pt-4">
+                            <div>
+                                <span class="block text-[9px] text-emerald-200 uppercase tracking-widest font-bold">At age 65 (Standard)</span>
+                                <span class="text-base font-black text-white">$1,507.65<span class="text-[10px] font-normal text-emerald-300">/mo</span></span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[9px] text-amber-300 uppercase tracking-widest font-bold">At age 60 (Reduced)</span>
+                                <span class="text-base font-black text-amber-300">$964.90<span class="text-[10px] font-normal text-emerald-300">/mo</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOLD PENSION DEDUCTION RULES BOX -->
+                    <div class="bg-gradient-to-br from-amber-50 via-white to-amber-50/30 p-6 rounded-2xl shadow-xl border-2 border-amber-400 ring-4 ring-amber-500/10 transition-all duration-300">
+                        <h4 class="font-black text-base mb-3.5 flex items-center gap-2 text-amber-850 uppercase tracking-wide">
+                            <span class="text-xl">🛡️</span> Pension Deduction Rules
+                        </h4>
+                        <div class="bg-amber-100/70 border-2 border-amber-300 text-amber-950 rounded-xl p-4 text-xs space-y-2 mb-4 leading-relaxed font-semibold">
+                            <p class="font-black text-[13px] text-amber-900 flex items-center gap-1.5">
+                                <span>💡</span> Passive Pension Income is 100% Exempt:
+                            </p>
+                            <p class="font-medium text-amber-950">
+                                CPP and EI premiums are <span class="underline decoration-amber-500 decoration-2">never</span> deducted from passive retirement income, including CPP benefits, OAS, GIS, or private/corporate pension payouts.
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-800 font-extrabold mb-2.5 uppercase tracking-wider">
+                            If You Choose to Work While Collecting:
+                        </p>
+                        <div class="space-y-3 text-xs text-slate-700">
+                            <div class="border-l-4 border-emerald-500 pl-3 py-1.5 bg-emerald-50/50 rounded-r-lg shadow-sm">
+                                <strong class="text-emerald-900 font-black">CPP (Age 60–65):</strong> 
+                                <p class="text-slate-600 mt-0.5">Deductions from employment earnings are <span class="font-bold text-emerald-800">mandatory</span> and build a Post-Retirement Benefit (PRB).</p>
+                            </div>
+                            <div class="border-l-4 border-teal-500 pl-3 py-1.5 bg-teal-50/50 rounded-r-lg shadow-sm">
+                                <strong class="text-teal-900 font-black">CPP (Age 65–70):</strong> 
+                                <p class="text-slate-600 mt-0.5">Voluntary. You can opt out of CPP deductions on earnings by filing CRA form <strong class="text-teal-800">CPT30</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: PENSION MAP (RETIREMENT INCOME STACK) -->
+        <div id="content-pension-map" class="tab-content hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Stack Timeline Diagram -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-2xl shadow-md border border-slate-200/60 flex flex-col justify-between font-sans">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-bold text-base text-slate-800">Retirement Income Layer Integration Stack</h3>
+                                <p class="text-xs text-slate-500">Interactive timeline demonstrating how public benefits and personal savings integrate between retirement age (RA) and age 65+.</p>
+                            </div>
+                            <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap self-start sm:self-center">Interactive Tool</span>
+                        </div>
+
+                        <!-- DYNAMIC TIMELINE SCALER SLIDER -->
+                        <div class="bg-indigo-50/40 border border-indigo-100 p-4 rounded-xl mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-800">Timeline Engine Control</span>
+                                <h4 class="text-xs font-black text-slate-800">Model Retirement Age (RA)</h4>
+                                <p class="text-[10px] text-slate-500">Drag to observe layers automatically shifting, expanding, or terminating.</p>
+                            </div>
+                            <div class="flex items-center gap-4 flex-1 max-w-md w-full">
+                                <input type="range" id="stack-ra-slider" min="50" max="65" step="1" value="55" oninput="onStackAgeChange(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus:outline-none">
+                                <span class="bg-indigo-600 text-white font-mono font-black text-xs px-3 py-1.5 rounded-lg shrink-0" id="stack-ra-badge">Age 55</span>
+                            </div>
+                        </div>
+
+                        <!-- Stack Map Diagram Container -->
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl mt-4 relative overflow-hidden select-none font-sans">
+                            <!-- Visual Bars Container -->
+                            <div class="space-y-3.5 relative z-10" id="timeline-bars-container">
+                                
+                                <!-- Canada Pension Plan Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-cpp-reduced" onclick="inspectLayer('cpp-reduced')" class="absolute h-full bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold px-3 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center text-center leading-tight border border-sky-200">
+                                        CPP (Reduced Payout)
+                                    </div>
+                                    <div id="bar-cpp-unreduced" onclick="inspectLayer('cpp-unreduced')" class="absolute h-full bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold px-3 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center text-center leading-tight border border-sky-700">
+                                        CPP (Unreduced Standard)
+                                    </div>
+                                    <!-- Placeholder when not eligible -->
+                                    <div id="placeholder-cpp" class="absolute h-full left-0 bg-slate-100 border-r border-dashed border-slate-200 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        No CPP
+                                    </div>
+                                </div>
+
+                                <!-- Bridge Benefit Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-bridge" onclick="inspectLayer('bridge')" class="absolute h-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center text-center leading-tight border border-emerald-750">
+                                        Bridge Benefit (Ends at 65)
+                                    </div>
+                                    <div id="placeholder-bridge" class="absolute h-full bg-slate-100 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        Ends/Not Eligible
+                                    </div>
+                                </div>
+
+                                <!-- Temporary Annuity Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-annuity" onclick="inspectLayer('annuity')" class="absolute h-full bg-emerald-500 hover:bg-emerald-450 text-white text-[11px] font-bold px-3 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center text-center leading-tight border border-emerald-600">
+                                        Temporary Annuity (Ends at 65)
+                                    </div>
+                                    <div id="placeholder-annuity" class="absolute h-full bg-slate-100 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        Ends/Not Eligible
+                                    </div>
+                                </div>
+
+                                <!-- Old Age Security (OAS) Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-oas" onclick="inspectLayer('oas')" class="absolute h-full bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold px-3 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center text-center leading-tight border border-sky-700">
+                                        Old Age Security (OAS)
+                                    </div>
+                                    <div id="placeholder-oas" class="absolute h-full left-0 bg-slate-100 border-r border-dashed border-slate-200 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        Not Eligible (<65)
+                                    </div>
+                                </div>
+
+                                <!-- Lifetime Pension Benefit Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-lifetime" onclick="inspectLayer('lifetime')" class="absolute h-full bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold px-4 rounded-xl shadow-sm cursor-pointer transition-all flex items-center justify-center border border-emerald-800">
+                                        Lifetime Pension Benefit (Continuous)
+                                    </div>
+                                    <div id="placeholder-lifetime" class="absolute h-full left-0 bg-slate-100 border-r border-dashed border-slate-200 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        Active Duty
+                                    </div>
+                                </div>
+
+                                <!-- TFSA / Personal Savings Row -->
+                                <div class="relative h-10 w-full bg-slate-100/50 rounded-xl overflow-hidden border border-slate-200/40">
+                                    <div id="bar-savings" onclick="inspectLayer('savings')" class="absolute h-full bg-blue-700 hover:bg-blue-600 text-white text-[11px] font-bold px-4 rounded-xl shadow-md cursor-pointer transition-all flex items-center justify-center border border-blue-800">
+                                        TFSA / Real Estate / Personal Wealth (Discretionary)
+                                    </div>
+                                    <div id="placeholder-savings" class="absolute h-full left-0 bg-slate-100 border-r border-dashed border-slate-200 text-[9px] font-bold text-slate-400 flex items-center justify-center">
+                                        Pre-Retirement Accumulation
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Timeline Markers -->
+                            <div class="border-t border-slate-200 mt-6 pt-3 grid grid-cols-4 text-center text-xs font-extrabold text-slate-600 font-sans">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center mb-1 shadow-sm text-[10px]">50</div>
+                                    <span class="text-[10px] text-slate-400">Age 50</span>
+                                </div>
+                                <div class="flex flex-col items-center border-l border-slate-200 border-dashed">
+                                    <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center mb-1 shadow-sm text-[10px]">55</div>
+                                    <span class="text-[10px] text-slate-400">Age 55</span>
+                                </div>
+                                <div class="flex flex-col items-center border-l border-slate-200 border-dashed">
+                                    <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center mb-1 shadow-sm text-[10px]">60</div>
+                                    <span class="text-[10px] text-slate-400">Age 60</span>
+                                </div>
+                                <div class="flex flex-col items-center border-l border-slate-200 border-dashed">
+                                    <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center mb-1 shadow-sm text-[10px]">65</div>
+                                    <span class="text-[10px] text-slate-400">Age 65</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Instructions Prompt -->
+                        <p class="text-[10px] text-slate-400 mt-3 flex items-center gap-1.5 font-sans">
+                            <span class="text-xs">💡</span>
+                            <strong>Tip:</strong> Drag the Retirement Age slider or click any visual layer above to analyze parameters.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Detail Inspector -->
+                <div class="lg:col-span-4 flex flex-col gap-6 font-sans">
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200/60" id="inspector-card">
+                        <!-- Default Title Block (Initial TFSA focus as selected on start) -->
+                        <div id="inspector-header">
+                            <span class="text-[9px] bg-blue-50 text-blue-800 border border-blue-100 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider block w-fit mb-2">Personal Wealth Assets</span>
+                            <h4 class="font-black text-lg text-slate-800" id="inspect-title">TFSA / Real Estate / Personal Savings</h4>
+                            <p class="text-xs text-slate-500 mt-1" id="inspect-timeline">Flexible / Discretionary | User Controlled</p>
+                        </div>
+
+                        <!-- Content Block -->
+                        <div class="mt-4 pt-4 border-t border-slate-200 space-y-4 text-xs leading-relaxed text-slate-600" id="inspect-body">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-[9px] px-2.5 py-1 font-bold rounded-md bg-blue-50 text-blue-800 border border-blue-100">Personal Savings & Wealth Assets</span>
+                            </div>
+                            <p class="mb-2">Your private retirement capital pool, including Tax-Free Savings Accounts (TFSA), non-registered brokerage funds, or real estate assets.</p>
+                            <p class="mb-2">These elements provide maximum flexibility. They can be drawn down more aggressively in early retirement (RA to 65) to postpone taking early CPP, or preserved as tax-free growth blocks to pass on to heirs.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indexing Safeguards Card Grid -->
+            <div class="mt-8 bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md font-sans">
+                <h4 class="font-display font-bold text-slate-800 text-xs tracking-wider uppercase flex items-center gap-2 mb-4">
+                    <span class="text-lg">🔄</span> Inflation Shields &amp; Indexing Safeguards
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- DB Pension COLA -->
+                    <div class="bg-emerald-50/40 border border-emerald-100 rounded-xl p-4.5 space-y-2 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-emerald-800 font-bold text-xs">🛡️ BC MPP Pension COLA</span>
+                                <span class="text-[8px] bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Annual (Jan)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                Under the BC Municipal Pension Plan (MPP), cost-of-living adjustments (COLA) are evaluated annually. While not contractually guaranteed, inflation indexation is historically granted each January depending on the funding strength of the plan's inflation adjustment account.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- CPP Indexing -->
+                    <div class="bg-sky-50/40 border border-sky-100 rounded-xl p-4.5 space-y-2 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-sky-800 font-bold text-xs">📈 CPP Indexing Protection</span>
+                                <span class="text-[8px] bg-sky-100 text-sky-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Annual (Jan)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                Canada Pension Plan payouts are automatically adjusted every January. This indexing is fully guaranteed by the federal government and matches shifts in Canada's Consumer Price Index (CPI), ensuring your public retirement baseline never loses purchasing power.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- OAS Indexing -->
+                    <div class="bg-indigo-50/40 border border-indigo-100 rounded-xl p-4.5 space-y-2 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-indigo-800 font-bold text-xs">⚖️ OAS Quarterly Adjustments</span>
+                                <span class="text-[8px] bg-indigo-100 text-indigo-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Quarterly</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                Old Age Security (OAS) benefits are indexed quarterly (January, April, July, and October) to respond rapidly to changing cost levels. Adjustments are calculated using the Consumer Price Index, providing a buffer against mid-year price changes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bold Custom Quote Block -->
+            <div class="mt-8 p-5 bg-slate-100/60 border border-slate-200/80 rounded-2xl text-center shadow-sm">
+                <p class="text-sm md:text-base text-blue-700 font-extrabold italic tracking-wide font-sans">
+                    "I'm more concerned about my best 5 off the job than on the job"
+                </p>
+            </div>
+        </div>
+
+        <!-- TAB 3: Interactive Tax Infographic -->
+        <div id="content-tax-infographic" class="tab-content block animate-fade-in">
+            
+            <!-- EXQUISITELY DESIGNED VISUAL DISPLAY INSTRUCTION CARD -->
+            <div class="mb-8 bg-gradient-to-br from-emerald-50/90 via-teal-50/10 to-white border-l-4 border-emerald-600 rounded-2xl p-6 shadow-sm relative overflow-hidden">
+                <!-- Subtle decorative backplate pattern -->
+                <div class="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#059669_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                
+                <div class="relative z-10 flex items-start gap-4">
+                    <span class="text-3xl filter drop-shadow">📈</span>
+                    <div class="space-y-1">
+                        <strong class="font-display font-bold text-slate-900 text-xs tracking-wider uppercase">Interactive 2026 Tax &amp; Pension Visualizer</strong>
+                        <p class="font-display text-sm md:text-base font-semibold leading-relaxed tracking-tight text-slate-700">
+                            Use the sliders below to adjust your gross annual income, employee pension contributions (RPP), and employer pension contributions (RRSP). Watch how both schemes dynamically shrink your federal and provincial progressive taxes in real-time!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
+                
+                <!-- LEFT COLUMN: Sliders & Take-home Breakdown -->
+                <div class="lg:col-span-4 flex flex-col gap-6">
+                    
+                    <!-- Interactive Sliders Input Card -->
+                    <div class="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md">
+                        
+                        <!-- BOLD MUTUALLY EXCLUSIVE MEMBER STATUS SELECTOR -->
+                        <div class="mb-6 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/30 p-4 rounded-xl border-2 border-emerald-500 shadow-md ring-4 ring-emerald-500/10 hover:shadow-lg transition-all duration-300">
+                            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                <span>👤</span> Member Affiliation Status
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <!-- Active Member Checkbox Card -->
+                                <label id="active-checkbox-card" class="flex items-center justify-between p-2.5 rounded-lg border-2 border-emerald-500 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200">
+                                    <div class="flex flex-col">
+                                        <span class="text-[11px] font-black text-slate-900 leading-tight">Active Member</span>
+                                        <span class="text-[8px] text-slate-500 leading-none mt-0.5">Deductions active</span>
+                                    </div>
+                                    <input type="checkbox" id="active-member-checkbox" onchange="toggleActiveMemberStatus(this.checked)" class="text-emerald-600 focus:ring-emerald-500 rounded border-2 border-emerald-500 w-4 h-4 cursor-pointer accent-emerald-500" checked>
+                                </label>
+                                
+                                <!-- Retired Member Checkbox Card -->
+                                <label id="retired-checkbox-card" class="flex items-center justify-between p-2.5 rounded-lg border-2 border-slate-200 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200">
+                                    <div class="flex flex-col">
+                                        <span class="text-[11px] font-black text-slate-900 leading-tight">Retired Member</span>
+                                        <span class="text-[8px] text-slate-500 leading-none mt-0.5">Passive rules apply</span>
+                                    </div>
+                                    <input type="checkbox" id="retired-member-checkbox" onchange="toggleRetiredMemberStatus(this.checked)" class="text-emerald-600 focus:ring-emerald-500 rounded border-2 border-slate-300 w-4 h-4 cursor-pointer accent-emerald-500">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 font-extrabold flex items-center justify-center text-xs">01</span>
+                                Parameter Tuning
+                            </h2>
+                        </div>
+                        <p class="text-slate-500 text-xs mb-5 font-light">
+                            Set your metrics below to witness the bracket fill animations and watch your taxable income fall.
+                        </p>
+
+                        <!-- Income Input Box & Slider (Flippable Direction) -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="info-income-slider" id="income-slider-label" class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide flex items-center gap-1">
+                                    Gross Annual Income ⮕
+                                </label>
+                                <span class="text-sm font-black text-emerald-700 font-mono" id="info-income-text">$221,000.00</span>
+                            </div>
+                            <input type="range" id="info-income-slider" min="15000" max="350000" step="1000" value="221000" oninput="onIncomeChange(this.value)" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus:outline-none mb-3" dir="ltr">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider transition-all duration-300" id="income-slider-limits">
+                                <span>Min: $15,000</span>
+                                <span>Max: $350,000</span>
+                            </div>
+                        </div>
+
+                        <!-- Employee pension contributions (RPP) Slider -->
+                        <div class="mb-6" id="rpp-slider-container">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="info-employee-rpp-slider" class="text-[10px] font-extrabold text-purple-800 uppercase tracking-wide">Employee Pension Contributions (RPP)</label>
+                                <span class="text-sm font-black text-purple-600 font-mono" id="info-employee-rpp-text">$0</span>
+                            </div>
+                            <input type="range" id="info-employee-rpp-slider" min="0" max="35390" step="100" value="0" oninput="onEmployeeRPPChange(this.value)" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-500 focus:outline-none mb-3">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider">
+                                <span>Min: $0</span>
+                                <span id="info-rpp-max-label" class="text-purple-500/90">Max RPP: $35,390.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Employer pension contributions (RRSP) Slider -->
+                        <div class="mb-2" id="rrsp-slider-container">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="info-employer-rrsp-slider" class="text-[10px] font-extrabold text-fuchsia-800 uppercase tracking-wide">Employer Pension Contributions (RRSP)</label>
+                                <span class="text-sm font-black text-fuchsia-600 font-mono" id="info-employer-rrsp-text">$0</span>
+                            </div>
+                            <input type="range" id="info-employer-rrsp-slider" min="0" max="33810" step="100" value="0" oninput="onEmployerRRSPChange(this.value)" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-fuchsia-500 focus:outline-none mb-3">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider">
+                                <span>Min: $0</span>
+                                <span id="info-rrsp-max-label" class="text-fuchsia-500/90">Max RRSP: $33,810.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Pay Breakdown -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mt-6">
+                            <h2 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-lg bg-emerald-50 text-emerald-600 font-extrabold flex items-center justify-center text-[10px]">02</span>
+                                Salary Breakdown
+                            </h2>
+
+                            <!-- Stacked Percentage Visual Bar -->
+                            <div class="h-5 w-full bg-slate-200 rounded-full overflow-hidden flex mb-6 border border-slate-300 shadow-inner">
+                                <div id="info-bar-takehome" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all duration-300" title="Take-home Pay" style="width: 66.55%;"></div>
+                                <div id="info-bar-employee-rpp" class="bg-purple-500 h-full transition-all duration-300" title="Employee RPP Savings" style="width: 0%;"></div>
+                                <div id="info-bar-employer-rrsp" class="bg-fuchsia-500 h-full transition-all duration-300" title="Employer RRSP Savings" style="width: 0%;"></div>
+                                <div id="info-bar-fedtax" class="bg-indigo-500 h-full transition-all duration-300" title="Federal Tax" style="width: 20.54%;"></div>
+                                <div id="info-bar-provtax" class="bg-sky-500 h-full transition-all duration-300" title="Provincial Tax" style="width: 10.28%;"></div>
+                                <div id="info-bar-cpp" class="bg-amber-500 h-full transition-all duration-300" title="CPP" style="width: 2.10%;"></div>
+                                <div id="info-bar-ei" class="bg-rose-500 h-full transition-all duration-300" title="EI" style="width: 0.51%;"></div>
+                            </div>
+
+                            <!-- Metric Rows -->
+                            <div class="space-y-2.5">
+                                <!-- Net Pay -->
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-100 hover:bg-emerald-100/50 transition-all duration-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-emerald-500 shadow-sm shadow-emerald-500/25"></div>
+                                        <span class="text-slate-700 text-[11px] font-bold">Take-home Pay</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-net" class="font-black text-emerald-700 text-sm leading-none">$147,085.65</div>
+                                        <div id="info-pct-net" class="text-[9px] text-emerald-600 font-bold mt-1">66.55%</div>
+                                    </div>
+                                </div>
+
+                                <!-- Employee RPP Savings Row -->
+                                <div id="row-visualizer-employee-rpp" class="flex items-center justify-between p-3 rounded-xl bg-purple-50 border border-purple-100 hover:bg-purple-100/30 transition-all duration-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-purple-500 shadow-sm shadow-purple-500/25"></div>
+                                        <span class="text-slate-700 text-[11px] font-bold">Employee RPP Savings</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-employee-rpp" class="font-bold text-purple-600 text-xs leading-none">$0.00</div>
+                                        <div id="info-pct-employee-rpp" class="text-[9px] text-purple-500 font-bold mt-1">0.00%</div>
+                                    </div>
+                                </div>
+
+                                <!-- Employer RRSP Savings Row -->
+                                <div id="row-visualizer-employer-rrsp" class="flex items-center justify-between p-3 rounded-xl bg-fuchsia-50 border border-fuchsia-100 hover:bg-fuchsia-100/30 transition-all duration-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-fuchsia-50 shadow-sm shadow-fuchsia-500/25"></div>
+                                        <span class="text-slate-700 text-[11px] font-bold">Employer RRSP Savings</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-employer-rrsp" class="font-bold text-fuchsia-600 text-xs leading-none">$0.00</div>
+                                        <div id="info-pct-employer-rrsp" class="text-[9px] text-fuchsia-500 font-bold mt-1">0.00%</div>
+                                    </div>
+                                </div>
+
+                                <!-- Real-time Tax Savings Highlight -->
+                                <div id="info-tax-savings-card" class="hidden flex items-center justify-between p-3.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 transition-all duration-300">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-base">🎉</span>
+                                        <div>
+                                            <span class="text-teal-700 text-xs font-bold block leading-none">Instant Tax Shield Savings</span>
+                                            <span class="text-[9px] text-teal-600 block mt-1">Employee RPP &amp; RRSP Shield</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-tax-savings" class="font-black text-teal-600 text-sm leading-none">$0.00</div>
+                                        <div class="text-[9px] text-teal-500 font-semibold mt-1">Immediate Refund Value</div>
+                                    </div>
+                                </div>
+
+                                <!-- Federal Tax -->
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-indigo-50 border border-indigo-100 hover:bg-indigo-100/50 transition-all duration-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-indigo-500 shadow-sm shadow-indigo-500/25"></div>
+                                        <span class="text-slate-700 text-[11px]">Federal Income Tax</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-fed" class="font-bold text-indigo-600 text-xs leading-none">$45,410.99</div>
+                                        <div id="info-pct-fed" class="text-[9px] text-indigo-500 font-bold mt-1">20.55%</div>
+                                    </div>
+                                </div>
+
+                                <!-- BC Tax -->
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-sky-50 border border-sky-100 hover:bg-sky-100/50 transition-all duration-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-sky-500 shadow-sm shadow-sky-500/25"></div>
+                                        <span class="text-slate-700 text-[11px]">BC Income Tax</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-bc" class="font-bold text-sky-600 text-xs leading-none">$22,733.84</div>
+                                        <div id="info-pct-bc" class="text-[9px] text-sky-500 font-bold mt-1">10.29%</div>
+                                    </div>
+                                </div>
+
+                                <!-- CPP Deductions -->
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-100 hover:bg-amber-100/50 transition-all duration-200" id="row-visualizer-cpp">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-amber-500 shadow-sm shadow-amber-500/25"></div>
+                                        <div>
+                                            <span class="text-slate-700 text-[11px] font-semibold block">CPP &amp; CPP2</span>
+                                            <span id="info-cpp2-badge" class="text-[8px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-black uppercase tracking-wider mt-0.5 border border-amber-200">
+                                                CPP2 Active
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-cpp" class="font-bold text-amber-600 text-xs leading-none">$4,646.45</div>
+                                        <div id="info-pct-cpp" class="text-[9px] text-amber-500 font-bold mt-1">2.10%</div>
+                                    </div>
+                                </div>
+
+                                <!-- EI Deductions -->
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-100 hover:bg-rose-100/50 transition-all duration-200" id="row-visualizer-ei">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-3.5 h-3.5 rounded bg-rose-500 shadow-sm shadow-rose-500/25"></div>
+                                        <span class="text-slate-700 text-[11px]">Employment Insurance</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="info-val-ei" class="font-bold text-rose-600 text-xs leading-none">$1,123.07</div>
+                                        <div id="info-pct-ei" class="text-[9px] text-rose-500 font-bold mt-1">0.51%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Summary -->
+                            <div class="mt-4 pt-4 border-t border-slate-200 text-slate-500 text-[11px] flex flex-col gap-2 font-bold">
+                                <div class="flex justify-between">
+                                    <span>Total Deductions &amp; Employee RPP:</span>
+                                    <span id="info-val-total-deductions" class="text-slate-800 font-mono">$73,914.35</span>
+                                </div>
+                                <div class="flex justify-between border-t border-slate-100 pt-2 text-emerald-700">
+                                    <span>Total Combined Allocation:</span>
+                                    <span id="info-val-total-compensation" class="font-mono font-black">$221,000.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Progressive Brackets Visual Stack (lg:col-span-8) -->
+                <div class="lg:col-span-8 flex flex-col gap-6">
+                    <!-- Interactive Progressive Brackets Card -->
+                    <div class="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4 mb-6">
+                          <div>
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                              <span class="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 font-extrabold flex items-center justify-center text-xs">03</span>
+                              Interactive Progressive Brackets
+                            </h3>
+                            <p class="text-slate-500 text-xs mt-0.5">
+                              Understand how tax brackets stack. You only pay higher rates on money inside that specific bracket!
+                            </p>
+                          </div>
+
+                          <!-- Tab Toggles (Federal vs BC) -->
+                          <div class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto border border-slate-200/40">
+                            <button id="info-tab-btn-federal" onclick="setInfoActiveTab('federal')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm">
+                              Federal Taxes
+                            </button>
+                            <button id="info-tab-btn-bc" onclick="setInfoActiveTab('bc')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700">
+                              BC Taxes
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- Brackets Container where JS injects dynamic cards -->
+                        <div id="info-brackets-container" class="space-y-4"></div>
+
+                        <!-- Non-Refundable Credits (BPA) explanation -->
+                        <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 flex items-start gap-3">
+                          <span class="text-emerald-600 text-base">💡</span>
+                          <div>
+                            <strong class="text-slate-800 block mb-1">How the Basic Personal Amount (BPA) saves you taxes:</strong>
+                            The Basic Personal Amount acts as a **0% tax bracket**. The calculations apply this rebate dynamically, reducing your final taxes.
+                            <span class="block mt-1 font-semibold text-indigo-700">Your Current 2026 Federal BPA: <span id="info-label-bpa-val">$15,618.61</span></span>
+                          </div>
+                        </div>
+                    </div>
+
+                    <!-- Payroll Deductions Breakdown Card -->
+                    <div class="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md" id="visualizer-payroll-card">
+                        <h3 class="font-bold text-base text-slate-800 mb-2 flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 font-extrabold flex items-center justify-center text-xs">04</span>
+                          Payroll Deductions Breakdown (2026 Rules)
+                        </h3>
+                        <p class="text-slate-500 text-xs mb-6" id="payroll-breakdown-subtext">
+                          CPP and EI premiums stop being deducted once you reach their respective annual income caps.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <!-- CPP Box -->
+                          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative overflow-hidden" id="cpp-meter-box">
+                            <h4 class="text-xs font-bold text-slate-700 mb-3">Canada Pension Plan (CPP &amp; CPP2)</h4>
+                            
+                            <div class="space-y-4 text-xs">
+                              <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                  <span class="text-slate-500 font-medium">Base CPP (5.95% up to $74.6k)</span>
+                                  <span id="info-meter-cpp1-label" class="font-bold text-slate-700">$4,230.45 / $4,230.45</span>
+                                </div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                  <div id="info-meter-cpp1" class="bg-amber-500 h-full transition-all duration-300" style="width: 100%;"></div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                  <span class="text-slate-500 font-medium">CPP2 (4% on $74.6k to $85.0k)</span>
+                                  <span id="info-meter-cpp2-label" class="font-bold text-slate-700">$416.00 / $416.00</span>
+                                </div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                  <div id="info-meter-cpp2" class="bg-orange-500 h-full transition-all duration-300" style="width: 100%;"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- EI Box -->
+                          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 relative overflow-hidden" id="ei-meter-box">
+                            <h4 class="text-xs font-bold text-slate-700 mb-3">Employment Insurance (EI)</h4>
+
+                            <div class="space-y-4 text-xs">
+                              <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                  <span class="text-slate-500 font-medium">EI Premiums (1.63% up to $68.9k)</span>
+                                  <span id="info-meter-ei-label" class="font-bold text-slate-700">$1,123.07 / $1,123.07</span>
+                                </div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                  <div id="info-meter-ei" class="bg-rose-500 h-full transition-all duration-300" style="width: 100%;"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 4: BC MPP GROUP 5 FIRE FIGHTERS PENSION CALCULATOR -->
+        <div id="content-mpp-calculator" class="tab-content hidden animate-fade-in">
+            <div class="mb-8 bg-gradient-to-br from-amber-500/10 via-orange-50/5 to-white border-l-4 border-amber-500 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-start gap-4">
+                    <span class="text-3xl">🧑‍🚒</span>
+                    <div>
+                        <strong class="font-display font-bold text-slate-900 text-xs tracking-wider uppercase">BC Municipal Pension Plan - Group 5 Public Safety Modeler</strong>
+                        <p class="font-display text-sm md:text-base font-semibold leading-relaxed tracking-tight text-slate-700">
+                            Firefighters accrue lifetime benefits under highly specialized Group 5 public safety formulas. Configure your variables below to view your lifetime pension, bridge benefit projections, and early-exit rule penalties.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left Input Form Column -->
+                <div class="lg:col-span-5 bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-850 mb-4 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">1</span>
+                            Accrual Variables
+                        </h3>
+
+                        <!-- Highest Average Salary HAS -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="mpp-has-slider" class="text-[10px] font-black text-slate-700 uppercase tracking-wide">
+                                    Highest Average Salary (Best 4 Years)
+                                </label>
+                                <span id="mpp-has-text" class="text-sm font-black text-emerald-600 font-mono">$130,000</span>
+                            </div>
+                            <input type="range" id="mpp-has-slider" min="50000" max="250000" step="2500" value="130000" oninput="onMppCalculate()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none mb-1">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase">
+                                <span>Min: $50k</span>
+                                <span>Max: $250k</span>
+                            </div>
+                        </div>
+
+                        <!-- Years of Service BEFORE 2022 -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="mpp-pre2022-slider" class="text-[10px] font-black text-slate-700 uppercase tracking-wide">
+                                    Years of Service (Pre-Jan 1, 2022)
+                                </label>
+                                <span id="mpp-pre2022-text" class="text-sm font-black text-amber-600 font-mono">12 Years</span>
+                            </div>
+                            <input type="range" id="mpp-pre2022-slider" min="0" max="35" step="0.5" value="12" oninput="onMppCalculate('pre')" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none mb-1">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase">
+                                <span>0 yrs</span>
+                                <span>35 yrs</span>
+                            </div>
+                        </div>
+
+                        <!-- Years of Service ON/AFTER 2022 -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="mpp-post2022-slider" class="text-[10px] font-black text-slate-700 uppercase tracking-wide">
+                                    Years of Service (On/After Jan 1, 2022)
+                                </label>
+                                <span id="mpp-post2022-text" class="text-sm font-black text-amber-600 font-mono">8 Years</span>
+                            </div>
+                            <input type="range" id="mpp-post2022-slider" min="0" max="35" step="0.5" value="8" oninput="onMppCalculate('post')" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600 focus:outline-none mb-1">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase">
+                                <span>0 yrs</span>
+                                <span>35 yrs</span>
+                            </div>
+                        </div>
+
+                        <!-- Retirement Age Slider -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="mpp-age-slider" class="text-[10px] font-black text-slate-700 uppercase tracking-wide">
+                                    Planned Retirement Age (RA)
+                                </label>
+                                <span id="mpp-age-text" class="text-sm font-black text-indigo-600 font-mono">Age 56</span>
+                            </div>
+                            <input type="range" id="mpp-age-slider" min="50" max="65" step="1" value="56" oninput="onMppCalculate()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500 focus:outline-none mb-1">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold uppercase">
+                                <span>Min: 50 (Earliest)</span>
+                                <span>Max: 65</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informational Box -->
+                    <div class="bg-amber-50/50 border border-amber-200 p-4 rounded-xl text-xs text-slate-700 leading-relaxed mt-4">
+                        <strong class="text-amber-850 block mb-1">Did you know?</strong>
+                        Under Group 5 rules, your **Normal Retirement Age is 60** (unlike the typical age 65 for other groups). You can retire unreduced as early as **Age 55** with at least 2 years of contributory service, or at **Age 50** if your Age + Service equals at least 80 (Rule of 80)!
+                    </div>
+                </div>
+
+                <!-- Right Display Breakdowns Column -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <!-- Core Payout Display Card -->
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-850 to-emerald-950 text-white p-6 rounded-2xl shadow-xl border border-slate-800">
+                        <h4 class="text-slate-400 text-xs font-black uppercase tracking-wider mb-4 flex items-center justify-between">
+                            <span>Estimated Pension Payouts</span>
+                            <span id="mpp-badge-status" class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase">Unreduced Payout</span>
+                        </h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 pb-4">
+                            <!-- Pre Age 65 Block -->
+                            <div class="border-r border-slate-800/80 pr-4">
+                                <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400 block mb-1">Pre-Age 65 Monthly (Includes Bridge)</span>
+                                <div id="mpp-payout-pre65" class="text-2xl md:text-3xl font-black text-amber-400 font-mono">$4,860.50<span class="text-xs font-normal text-slate-300">/mo</span></div>
+                                <span class="text-[10px] text-slate-400 block mt-1" id="mpp-payout-pre65-annual">Annual total: $58,326.00</span>
+                            </div>
+
+                            <!-- Post Age 65 Block -->
+                            <div class="pl-0 md:pl-2">
+                                <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400 block mb-1">Post-Age 65 Monthly (Lifetime Only)</span>
+                                <div id="mpp-payout-post65" class="text-2xl md:text-3xl font-black text-emerald-400 font-mono">$4,320.10<span class="text-xs font-normal text-slate-300">/mo</span></div>
+                                <span class="text-[10px] text-slate-400 block mt-1" id="mpp-payout-post65-annual">Annual total: $51,841.20</span>
+                            </div>
+                        </div>
+
+                        <!-- Reduction Penalty Notification (Hidden if Unreduced) -->
+                        <div id="mpp-reduction-penalty-box" class="hidden mt-4 pt-4 border-t border-slate-800 flex items-start gap-3 bg-red-950/20 p-3 rounded-xl border border-red-900/30">
+                            <span class="text-xl">⚠️</span>
+                            <div class="text-xs text-slate-300 leading-normal">
+                                <strong class="text-red-400 font-bold block uppercase tracking-wider text-[10px]">Early Exit Reduction Applied</strong>
+                                Your pension is reduced because you are below the unreduced age limits.
+                                <ul class="list-disc list-inside mt-1.5 space-y-1 text-[11px] text-slate-400">
+                                    <li>Pre-2022 Accrual Penalty: <span class="font-bold text-red-400" id="mpp-penalty-pre-val">0%</span></li>
+                                    <li>Post-2022 Accrual Penalty: <span class="font-bold text-red-400" id="mpp-penalty-post-val">0%</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formula Accrual Details Card -->
+                    <div class="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-md">
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Calculated Component Breakdown</h4>
+
+                        <div class="space-y-4">
+                            <!-- Pre-2022 Lifetime Component -->
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="space-y-0.5">
+                                    <span class="font-bold text-slate-800 text-xs block">Pre-2022 Service Lifetime Share</span>
+                                    <span class="text-[10px] text-slate-400 block" id="mpp-details-pre-lifetime">Formula: 1.63% up to YMPE ($74.6k), 2.33% above</span>
+                                </div>
+                                <div class="text-right">
+                                    <div id="mpp-calc-pre-lifetime" class="font-mono font-bold text-slate-700 text-xs">$2,100.50/mo</div>
+                                    <span class="text-[9px] text-slate-400 block mt-0.5" id="mpp-calc-pre-lifetime-yrs">For 12.0 years</span>
+                                </div>
+                            </div>
+
+                            <!-- Post-2022 Lifetime Component -->
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="space-y-0.5">
+                                    <span class="font-bold text-slate-800 text-xs block">Post-2022 Service Lifetime Share</span>
+                                    <span class="text-[10px] text-slate-400 block">Formula: Flat 2.12% multiplier</span>
+                                </div>
+                                <div class="text-right">
+                                    <div id="mpp-calc-post-lifetime" class="font-mono font-bold text-slate-700 text-xs">$1,850.20/mo</div>
+                                    <span class="text-[9px] text-slate-400 block mt-0.5" id="mpp-calc-post-lifetime-yrs">For 8.0 years</span>
+                                </div>
+                            </div>
+
+                            <!-- Bridge Component -->
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                                <div class="space-y-0.5">
+                                    <span class="font-bold text-emerald-900 text-xs block">Pre-65 Bridge Offset Benefit</span>
+                                    <span class="text-[10px] text-emerald-800 block" id="mpp-details-bridge">Pre-2022: 0.70% of YMPE | Post-2022: 0.21% of YMPE</span>
+                                </div>
+                                <div class="text-right">
+                                    <div id="mpp-calc-bridge" class="font-mono font-bold text-emerald-700 text-xs">$540.40/mo</div>
+                                    <span class="text-[9px] text-emerald-600 block mt-0.5">Ends at age 65</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Summary Section -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 py-12 px-4 md:px-6 relative z-10 text-xs font-sans">
+        <div class="max-w-7xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80">
+                <div>
+                    <h5 class="text-slate-200 font-bold mb-3 text-sm">CRA Reference Guidelines</h5>
+                    <p class="font-light leading-relaxed">
+                        This summary has been compiled directly using indexing projections for the 2026 taxation year. Tax thresholds, CPP maximum pensionable earnings (YMPE), and basic personal credits are estimated based on public treasury models.
+                    </p>
+                </div>
+                <div>
+                    <h5 class="text-slate-200 font-bold mb-3 text-sm">Corporate Coordination</h5>
+                    <p class="font-light leading-relaxed">
+                        Defined Benefit (DB) pension schemes in BC coordinate closely with public programs. The Bridge Benefit and Temporary Annuity programs are designed to automatically end on the first of the month following your 65th birthday.
+                    </p>
+                </div>
+                <div>
+                    <h5 class="text-slate-200 font-bold mb-3 text-sm">Professional Advice</h5>
+                    <p class="font-light leading-relaxed">
+                        Although this tool is configured with extreme precision, individual retirement choices should always be made in consultation with a designated pension administrator, tax professional, or a Certified Financial Planner (CFP).
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 font-medium">
+                <p>© 2026 BC Professional Fire Fighters Association. All Rights Reserved.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+                    <span>•</span>
+                    <a href="#" class="hover:text-slate-300 transition-colors">Pension Rules Directory</a>
+                    <span>•</span>
+                    <a href="#" class="hover:text-slate-300 transition-colors">CRA T4 Guides</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 bg-slate-900 border border-emerald-800 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+            ✓
+        </div>
+        <div>
+            <p class="font-bold text-xs text-slate-100">Action Complete</p>
+            <p id="toast-text" class="text-[10px] text-slate-400 mt-0.5 leading-tight">Data synchronized successfully!</p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC & TAX EQUATION ENGINE -->
+    <script>
+        // Calculations Pipeline Global State
+        let info_income = 221000;
+        let info_employee_rpp = 0;
+        let info_employer_rrsp = 0;
+        let info_activeTab = 'federal'; // 'federal' or 'bc'
+        let isRetiredMember = false;
+        let isActiveMember = true;
+
+        // Stack Map active age
+        let stack_retirement_age = 55;
+
+        // Constants Map aligned with current 2026 limits
+        const CONSTANTS_INFO = {
+            federalBrackets: [
+                { limit: 58523, rate: 0.15, label: 'First Bracket' },
+                { limit: 117045, rate: 0.205, label: 'Second Bracket' },
+                { limit: 181440, rate: 0.26, label: 'Third Bracket' },
+                { limit: 258482, rate: 0.29, label: 'Fourth Bracket' },
+                { limit: Infinity, rate: 0.33, label: 'Fifth Bracket' }
+            ],
+            fedBPA_max: 16452,
+            fedBPA_min: 14829,
+            fedClawbackStart: 181440,
+            fedClawbackEnd: 258482,
+
+            bcBrackets: [
+                { limit: 50363, rate: 0.0506, label: 'First Bracket' },
+                { limit: 100728, rate: 0.077, label: 'Second Bracket' },
+                { limit: 115648, rate: 0.105, label: 'Third Bracket' },
+                { limit: 140430, rate: 0.1229, label: 'Fourth Bracket' },
+                { limit: 190405, rate: 0.147, label: 'Fifth Bracket' },
+                { limit: 265545, rate: 0.168, label: 'Sixth Bracket' },
+                { limit: Infinity, rate: 0.205, label: 'Seventh Bracket' }
+            ],
+            bcBPA: 13216,
+
+            cppExemption: 3500,
+            cppLimit1: 74600, // YMPE
+            cppLimit2: 85000, // YAMPE
+            cppRate1: 0.0595, 
+            cppRate2: 0.0400, 
+            maxCpp1: 4230.45,
+            maxCpp2: 416.00,
+
+            eiLimit: 68900,
+            eiRate: 0.0163,
+            maxEi: 1123.07
+        };
+
+        const SECTION_META = {
+            'cpp': {
+                title: '🏛️ Public Pensions (CPP & OAS)',
+                desc: 'Federal and provincial pension schedules, limits, and payout rates for 2026.'
+            },
+            'pension-map': {
+                title: '📊 Retirement Stack Map',
+                desc: 'Interactive visual integration mapping how Bridge Benefits, Annuities, and Personal Savings stack together.'
+            },
+            'tax-infographic': {
+                title: '📈 Interactive Tax & Pension Visualizer',
+                desc: 'Simulate progressive income tax brackets, RPP pension shields, and RRSP limits in real time.'
+            },
+            'mpp-calculator': {
+                title: '🧑‍🚒 MPP Group 5 Pension Calculator',
+                desc: 'Detailed defined benefit calculations modeled specifically for BC police and fire public safety groups.'
+            }
+        };
+
+        const LAYER_DATA = {
+            'cpp-reduced': {
+                title: "Canada Pension Plan (Reduced)",
+                timeline: "From Age 60 to Age 65 | Reduced Continuous Value",
+                category: "Public Government Benefit",
+                color: "bg-sky-50 text-sky-800 border border-sky-100",
+                desc: `
+                    <p class="mb-2">If chosen to begin at age 60, the standard unreduced pension benefit is permanently reduced by 0.6% per month (a maximum standard reduction of <strong>36%</strong>) compared to age 65.</p>
+                    <p class="mb-2">This is designed to balance the unreduced actuarial calculations of lifetime payout. For 2026, the absolute maximum early monthly benefit is capped at <strong>$964.90/month</strong>.</p>
+                    <p class="text-[11px] text-slate-500">Note: CPP benefits are indexed annually based on CPI factors.</p>
+                `
+            },
+            'cpp-unreduced': {
+                title: "Canada Pension Plan (CPP)",
+                timeline: "From Age 65 | Lifetime unreduced standard",
+                category: "Public Government Benefit",
+                color: "bg-sky-600 text-white",
+                desc: `
+                    <p class="mb-2">The standard, unreduced public pension benefit. Designed to replace approximately 25% to 33% of indexed historical pensionable earnings.</p>
+                    <p class="mb-2">For 2026, the absolute maximum monthly benefit stands at <strong>$1,507.65/month</strong>. To qualify for this maximum, a member must have contributed on earnings matching the YMPE ceiling for at least 39 years.</p>
+                    <p class="text-[11px] text-slate-500">Can be postponed up to age 70 for an unreduced premium increase of 8.4% per year (maximum +42%).</p>
+                `
+            },
+            'bridge': {
+                title: "Bridge Benefit (Temporary Offset)",
+                timeline: "From Retirement Age (RA) | Terminates at Age 65",
+                category: "MPP Pension Plan",
+                color: "bg-emerald-50 text-emerald-800 border border-emerald-100",
+                desc: `
+                    <p class="mb-2">An extra temporary benefit provided by many employer-sponsored Defined Benefit (DB) pension plans. It is specifically designed to provide a financial "bridge" of equivalent value to CPP before you reach standard retirement age.</p>
+                    <div class="border-l-2 border-emerald-500 pl-3 py-1 bg-emerald-50/50 rounded-r-xl my-2 text-[11px]">
+                        <strong class="text-emerald-800">Terminating Rule:</strong>
+                        <p class="text-slate-600 leading-normal">This benefit **automatically ends at age 65** when you become eligible for unreduced public CPP, regardless of whether you actually choose to start drawing CPP at 65 or defer it further.</p>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2"><strong>Critical Warning:</strong> If you start CPP early at age 60, your corporate bridge benefit does not stop early; it continues to age 65. However, at age 65, your bridge ends, leaving you with only your early-reduced CPP payout.</p>
+                `
+            },
+            'annuity': {
+                title: "Temporary Annuity",
+                timeline: "From Retirement Age (RA) | Ends at Age 65",
+                category: "MPP Pension Plan",
+                color: "bg-emerald-50 text-emerald-800 border border-emerald-100",
+                desc: `
+                    <p class="mb-2">A temporary annuity is an option under some corporate registered plans that lets retirees choose to receive a higher monthly income block during early retirement years (RA to 65), which then declines or terminates at age 65.</p>
+                    <p class="mb-2">This is used to smooth out income before public pensions (OAS and unreduced CPP) kick in, ensuring a level standard of living.</p>
+                    <p class="text-[11px] text-slate-500">Duration is typically set to align precisely with standard public pension eligibility age boundaries.</p>
+                `
+            },
+            'oas': {
+                title: "Old Age Security (OAS)",
+                timeline: "From Age 65 | Continuous through Life",
+                category: "Public Government Benefit",
+                color: "bg-sky-600 text-white",
+                desc: `
+                    <p class="mb-2">A monthly federal pension paid to Canadians age 65 and over who fulfill residency requirements. Standard basic payout sits at <strong>$751.97/month</strong> for ages 65–74 and <strong>$827.17/month</strong> for ages 75+ (CRA indexed rates for July–September 2026).</p>
+                    <p class="mb-2">Unlike CPP, OAS is funded from general federal tax revenues and does not require employment contributions. It is subject to a high-income recovery tax (clawback) starting at <strong>$95,323.00</strong> in net income for 2026, with full payout elimination thresholds reaching <strong>$154,753.00</strong> (ages 65-74) and <strong>$160,696.00</strong> (ages 75+).</p>
+                    <p class="text-[11px] text-slate-500">Note: OAS is indexed quarterly based on CPI factors.</p>
+                `
+            },
+            'lifetime': {
+                title: "Lifetime Pension Benefit +/- Special Agreement",
+                timeline: "From Retirement Age (RA) | Continuous through Life",
+                category: "MPP Pension Plan",
+                color: "bg-emerald-50 text-emerald-800 border border-emerald-100",
+                desc: `
+                    <p class="mb-2">This represents your core, guaranteed base lifetime pension payout from a corporate Defined Benefit (DB) plan. It continues uninterrupted until death, and may include survivor pension options for a spouse.</p>
+                    <p class="mb-2">The "Special Agreement +/-" represents custom parameters negotiated under collective agreements, which can adjust the core accrual formula up or down based on age, years of service, early exit windows, or indexation factors.</p>
+                    <p class="text-[11px] text-slate-500">Unlike Bridge Benefits, this base pension value never drop off or terminates during your lifetime.</p>
+                `
+            },
+            'savings': {
+                title: "TFSA / Real Estate / Personal Savings",
+                timeline: "Flexible / Discretionary | User Controlled",
+                category: "Personal Savings & Wealth Assets",
+                color: "bg-blue-50 text-blue-800 border border-blue-100",
+                desc: `
+                    <p class="mb-2">Your private retirement capital pool, including Tax-Free Savings Accounts (TFSA), non-registered brokerage funds, or real estate assets.</p>
+                    <p class="mb-2">These elements provide maximum flexibility. They can be drawn down more aggressively in early retirement (RA to 65) to postpone taking early CPP, or preserved as tax-free growth blocks to pass on to heirs.</p>
+                `
+            }
+        };
+
+        // Custom Notification Handler
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastText = document.getElementById('toast-text');
+            if (toast && toastText) {
+                toastText.innerText = message;
+                toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+                }, 5000);
+            }
+        }
+
+        // Standalone Local App Downloader
+        function downloadInfographic() {
+            try {
+                const completeHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([completeHtml], { type: 'text/html;charset=utf-8' });
+                const blobUrl = URL.createObjectURL(blob);
+                
+                const tempAnchor = document.createElement('a');
+                tempAnchor.href = blobUrl;
+                tempAnchor.download = '2026_BCPFFA_Retirement_Income_Map.html';
+                document.body.appendChild(tempAnchor);
+                tempAnchor.click();
+                document.body.removeChild(tempAnchor);
+                
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 200);
+                showToast("Standalone application HTML file downloaded successfully!");
+            } catch (err) {
+                console.error("Download failure:", err);
+                showToast("Download failed. Please copy file contents manually.");
+            }
+        }
+
+        // Helper format function
+        function formatCurrency(val) {
+            return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // STATE CONTROLLERS FOR CHECKBOX INTERACTIONS WITH SLIDER ORIENTATION SHIFTS
+        function updateSliderDirection(isRetired) {
+            const incomeSlider = document.getElementById('info-income-slider');
+            const incomeLabel = document.getElementById('income-slider-label');
+            const incomeLimits = document.getElementById('income-slider-limits');
+
+            if (isRetired) {
+                if (incomeSlider) {
+                    incomeSlider.setAttribute('dir', 'rtl');
+                    incomeSlider.className = "w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 focus:outline-none mb-3";
+                }
+                if (incomeLabel) {
+                    incomeLabel.innerHTML = '⬅ Annual Retirement Income';
+                    incomeLabel.className = "text-[10px] font-extrabold text-blue-800 uppercase tracking-wide flex items-center gap-1";
+                }
+                if (incomeLimits) {
+                    incomeLimits.innerHTML = `
+                        <span>Max: $350,000</span>
+                        <span>Min: $15,000</span>
+                    `;
+                    incomeLimits.className = "flex justify-between text-[9px] text-blue-500 font-bold uppercase tracking-wider transition-all duration-300";
+                }
+            } else {
+                if (incomeSlider) {
+                    incomeSlider.setAttribute('dir', 'ltr');
+                    incomeSlider.className = "w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 focus:outline-none mb-3";
+                }
+                if (incomeLabel) {
+                    incomeLabel.innerHTML = 'Gross Annual Income ⮕';
+                    incomeLabel.className = "text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide flex items-center gap-1";
+                }
+                if (incomeLimits) {
+                    incomeLimits.innerHTML = `
+                        <span>Min: $15,000</span>
+                        <span>Max: $350,000</span>
+                    `;
+                    incomeLimits.className = "flex justify-between text-[9px] text-slate-400 font-bold uppercase tracking-wider transition-all duration-300";
+                }
+            }
+        }
+
+        function toggleActiveMemberStatus(checked) {
+            if (checked) {
+                isActiveMember = true;
+                isRetiredMember = false;
+                document.getElementById('retired-member-checkbox').checked = false;
+                
+                document.getElementById('active-checkbox-card').className = 'flex items-center justify-between p-2.5 rounded-lg border-2 border-emerald-500 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200';
+                document.getElementById('retired-checkbox-card').className = 'flex items-center justify-between p-2.5 rounded-lg border-2 border-slate-200 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200';
+
+                const rppSlider = document.getElementById('info-employee-rpp-slider');
+                const rrspSlider = document.getElementById('info-employer-rrsp-slider');
+                const rppSliderContainer = document.getElementById('rpp-slider-container');
+                const rrspSliderContainer = document.getElementById('rrsp-slider-container');
+                const rowVisualizerCpp = document.getElementById('row-visualizer-cpp');
+                const rowVisualizerEi = document.getElementById('row-visualizer-ei');
+                const payrollBreakdownCard = document.getElementById('visualizer-payroll-card');
+                const rowVisualizerRpp = document.getElementById('row-visualizer-employee-rpp');
+                const rowVisualizerRrsp = document.getElementById('row-visualizer-employer-rrsp');
+
+                if (rppSlider) rppSlider.disabled = false;
+                if (rrspSlider) rrspSlider.disabled = false;
+                if (rppSliderContainer) rppSliderContainer.classList.remove('hidden');
+                if (rrspSliderContainer) rrspSliderContainer.classList.remove('hidden');
+                if (rowVisualizerCpp) rowVisualizerCpp.classList.remove('hidden');
+                if (rowVisualizerEi) rowVisualizerEi.classList.remove('hidden');
+                if (payrollBreakdownCard) payrollBreakdownCard.classList.remove('hidden');
+                if (rowVisualizerRpp) rowVisualizerRpp.classList.remove('hidden');
+                if (rowVisualizerRrsp) rowVisualizerRrsp.classList.remove('hidden');
+
+                updateSliderDirection(false);
+                onIncomeChange(info_income);
+                showToast("Active Member Status Enabled: Accumulation rules and deduction schedules restored.");
+            } else {
+                toggleRetiredMemberStatus(true);
+            }
+            updateTaxInfographicUI();
+        }
+
+        function toggleRetiredMemberStatus(checked) {
+            if (checked) {
+                isRetiredMember = true;
+                isActiveMember = false;
+                document.getElementById('active-member-checkbox').checked = false;
+
+                document.getElementById('retired-checkbox-card').className = 'flex items-center justify-between p-2.5 rounded-lg border-2 border-emerald-500 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200';
+                document.getElementById('active-checkbox-card').className = 'flex items-center justify-between p-2.5 rounded-lg border-2 border-slate-200 bg-white hover:border-emerald-500/50 cursor-pointer transition-all duration-200';
+
+                info_employee_rpp = 0;
+                info_employer_rrsp = 0;
+
+                const rppSlider = document.getElementById('info-employee-rpp-slider');
+                const rrspSlider = document.getElementById('info-employer-rrsp-slider');
+                const rppSliderContainer = document.getElementById('rpp-slider-container');
+                const rrspSliderContainer = document.getElementById('rrsp-slider-container');
+                const rowVisualizerCpp = document.getElementById('row-visualizer-cpp');
+                const rowVisualizerEi = document.getElementById('row-visualizer-ei');
+                const payrollBreakdownCard = document.getElementById('visualizer-payroll-card');
+                const rowVisualizerRpp = document.getElementById('row-visualizer-employee-rpp');
+                const rowVisualizerRrsp = document.getElementById('row-visualizer-employer-rrsp');
+
+                if (rppSlider) {
+                    rppSlider.value = 0;
+                    rppSlider.disabled = true;
+                    document.getElementById('info-employee-rpp-text').innerText = formatCurrency(0);
+                }
+                if (rrspSlider) {
+                    rrspSlider.value = 0;
+                    rrspSlider.disabled = true;
+                    document.getElementById('info-employer-rrsp-text').innerText = formatCurrency(0);
+                }
+
+                if (rppSliderContainer) rppSliderContainer.classList.add('hidden');
+                if (rrspSliderContainer) rrspSliderContainer.classList.add('hidden');
+                if (rowVisualizerCpp) rowVisualizerCpp.classList.add('hidden');
+                if (rowVisualizerEi) rowVisualizerEi.classList.add('hidden');
+                if (payrollBreakdownCard) payrollBreakdownCard.classList.add('hidden');
+                if (rowVisualizerRpp) rowVisualizerRpp.classList.add('hidden');
+                if (rowVisualizerRrsp) rowVisualizerRrsp.classList.add('hidden');
+
+                updateSliderDirection(true);
+                showToast("Retired Member Status Enabled: Decumulation rules activated. Deductions minimized.");
+            } else {
+                toggleActiveMemberStatus(true);
+            }
+            updateTaxInfographicUI();
+        }
+
+        function onIncomeChange(value) {
+            info_income = parseFloat(value);
+            const textEl = document.getElementById('info-income-text');
+            if (textEl) textEl.innerText = formatCurrency(info_income);
+            
+            if (!isRetiredMember) {
+                const maxRppRoom = Math.min(info_income, 35390);
+                const maxRrspRoom = Math.min(info_income * 0.18, 33810);
+                
+                const rppSlider = document.getElementById('info-employee-rpp-slider');
+                const rrspSlider = document.getElementById('info-employer-rrsp-slider');
+                
+                if (rppSlider) rppSlider.max = Math.floor(maxRppRoom);
+                if (rrspSlider) rrspSlider.max = Math.floor(maxRrspRoom);
+                
+                const rppLabel = document.getElementById('info-rpp-max-label');
+                const rrspLabel = document.getElementById('info-rrsp-max-label');
+                if (rppLabel) rppLabel.innerText = 'Max RPP: ' + formatCurrency(maxRppRoom);
+                if (rrspLabel) rrspLabel.innerText = 'Max RRSP: ' + formatCurrency(maxRrspRoom);
+
+                if (info_employee_rpp > maxRppRoom) {
+                    info_employee_rpp = Math.floor(maxRppRoom);
+                    if (rppSlider) rppSlider.value = info_employee_rpp;
+                    const rppText = document.getElementById('info-employee-rpp-text');
+                    if (rppText) rppText.innerText = formatCurrency(info_employee_rpp);
+                }
+                if (info_employer_rrsp > maxRrspRoom) {
+                    info_employer_rrsp = Math.floor(maxRrspRoom);
+                    if (rrspSlider) rrspSlider.value = info_employer_rrsp;
+                    const rrspText = document.getElementById('info-employer-rrsp-text');
+                    if (rrspText) rrspText.innerText = formatCurrency(info_employer_rrsp);
+                }
+            } else {
+                info_employee_rpp = 0;
+                info_employer_rrsp = 0;
+            }
+
+            updateTaxInfographicUI();
+        }
+
+        function onEmployeeRPPChange(value) {
+            if (isRetiredMember) return;
+            info_employee_rpp = parseFloat(value);
+            const textEl = document.getElementById('info-employee-rpp-text');
+            if (textEl) textEl.innerText = formatCurrency(info_employee_rpp);
+            updateTaxInfographicUI();
+        }
+
+        function onEmployerRRSPChange(value) {
+            if (isRetiredMember) return;
+            info_employer_rrsp = parseFloat(value);
+            const textEl = document.getElementById('info-employer-rrsp-text');
+            if (textEl) textEl.innerText = formatCurrency(info_employer_rrsp);
+            updateTaxInfographicUI();
+        }
+
+        function setInfoActiveTab(tabName) {
+            info_activeTab = tabName;
+            const fedBtn = document.getElementById('info-tab-btn-federal');
+            const bcBtn = document.getElementById('info-tab-btn-bc');
+            
+            if (fedBtn && bcBtn) {
+                if (tabName === 'federal') {
+                    fedBtn.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm";
+                    bcBtn.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700";
+                } else {
+                    bcBtn.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm";
+                    fedBtn.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700";
+                }
+            }
+            updateTaxInfographicUI();
+        }
+
+        function runTaxCalculationScenario(scenIncome, scenEmployeeRPP, scenEmployerRRSP) {
+            const netTaxableIncome = Math.max(0, scenIncome - scenEmployeeRPP - scenEmployerRRSP);
+            let cpp1 = 0;
+            let cpp2 = 0;
+            let totalCpp = 0;
+            let totalEi = 0;
+
+            if (!isRetiredMember) {
+                if (scenIncome > CONSTANTS_INFO.cppExemption) {
+                    const pensionable = Math.min(scenIncome, CONSTANTS_INFO.cppLimit1) - CONSTANTS_INFO.cppExemption;
+                    cpp1 = Math.min(pensionable * CONSTANTS_INFO.cppRate1, CONSTANTS_INFO.maxCpp1);
+                }
+
+                if (scenIncome > CONSTANTS_INFO.cppLimit1) {
+                    const additionalPensionable = Math.min(scenIncome, CONSTANTS_INFO.cppLimit2) - CONSTANTS_INFO.cppLimit1;
+                    cpp2 = Math.min(additionalPensionable * CONSTANTS_INFO.cppRate2, CONSTANTS_INFO.maxCpp2);
+                }
+                totalCpp = cpp1 + cpp2;
+                totalEi = Math.min(scenIncome * CONSTANTS_INFO.eiRate, CONSTANTS_INFO.maxEi);
+            }
+
+            let fedBpa = CONSTANTS_INFO.fedBPA_max;
+            if (scenIncome > CONSTANTS_INFO.fedClawbackStart) {
+                if (scenIncome >= CONSTANTS_INFO.fedClawbackEnd) {
+                    fedBpa = CONSTANTS_INFO.fedBPA_min;
+                } else {
+                    const fraction = (scenIncome - CONSTANTS_INFO.fedClawbackStart) / (CONSTANTS_INFO.fedClawbackEnd - CONSTANTS_INFO.fedClawbackStart);
+                    fedBpa = CONSTANTS_INFO.fedBPA_max - fraction * (CONSTANTS_INFO.fedBPA_max - CONSTANTS_INFO.fedBPA_min);
+                }
+            }
+
+            let cumulativeFedTax = 0;
+            let prevLimitFed = 0;
+            let fedTaxByBracket = [];
+
+            CONSTANTS_INFO.federalBrackets.forEach((b, index) => {
+                const currentLimit = b.limit;
+                const bracketRange = currentLimit - prevLimitFed;
+                let taxableInBracket = 0;
+
+                if (netTaxableIncome > prevLimitFed) {
+                    taxableInBracket = Math.min(netTaxableIncome - prevLimitFed, bracketRange);
+                }
+
+                const grossTax = taxableInBracket * b.rate;
+                fedTaxByBracket.push({
+                    index,
+                    label: b.label,
+                    min: prevLimitFed,
+                    max: currentLimit,
+                    rate: b.rate,
+                    taxable: taxableInBracket,
+                    tax: grossTax
+                });
+
+                cumulativeFedTax += grossTax;
+                prevLimitFed = currentLimit;
+            });
+
+            const federalCredits = (fedBpa + totalEi + totalCpp) * 0.15;
+            const finalFedTax = Math.max(0, cumulativeFedTax - federalCredits);
+
+            let cumulativeBcTax = 0;
+            let prevLimitBc = 0;
+            let bcTaxByBracket = [];
+
+            CONSTANTS_INFO.bcBrackets.forEach((b, index) => {
+                const currentLimit = b.limit;
+                const bracketRange = currentLimit - prevLimitBc;
+                let taxableInBracket = 0;
+
+                if (netTaxableIncome > prevLimitBc) {
+                    taxableInBracket = Math.min(netTaxableIncome - prevLimitBc, bracketRange);
+                }
+
+                const grossTax = taxableInBracket * b.rate;
+                bcTaxByBracket.push({
+                    index,
+                    label: b.label,
+                    min: prevLimitBc,
+                    max: currentLimit,
+                    rate: b.rate,
+                    taxable: taxableInBracket,
+                    tax: grossTax
+                });
+
+                cumulativeBcTax += grossTax;
+                prevLimitBc = currentLimit;
+            });
+
+            const bcCredits = (CONSTANTS_INFO.bcBPA + totalEi + totalCpp) * 0.0506;
+            let finalBcTax = Math.max(0, cumulativeBcTax - bcCredits);
+
+            if (netTaxableIncome < 41722) {
+                const maxReduction = 512;
+                const phaseoutStart = 25570;
+                if (netTaxableIncome <= phaseoutStart) {
+                    finalBcTax = Math.max(0, finalBcTax - maxReduction);
+                } else {
+                    const reduction = maxReduction - (netTaxableIncome - phaseoutStart) * 0.0356;
+                    finalBcTax = Math.max(0, finalBcTax - Math.max(0, reduction));
+                }
+            }
+
+            const totalDeductions = finalFedTax + finalBcTax + totalCpp + totalEi;
+
+            return {
+                cpp1,
+                cpp2,
+                totalCpp,
+                totalEi,
+                fedBpa,
+                fedTaxByBracket,
+                finalFedTax,
+                bcTaxByBracket,
+                finalBcTax,
+                totalDeductions
+            };
+        }
+
+        function updateTaxInfographicUI() {
+            const actual = runTaxCalculationScenario(info_income, info_employee_rpp, info_employer_rrsp);
+            const baseline = runTaxCalculationScenario(info_income, 0, 0);
+
+            const taxSavings = Math.max(0, baseline.totalDeductions - actual.totalDeductions);
+            const netIncome = Math.max(0, info_income - actual.finalFedTax - actual.finalBcTax - actual.totalCpp - actual.totalEi - info_employee_rpp);
+            const totalComp = info_income + info_employer_rrsp;
+
+            const netVal = document.getElementById('info-val-net');
+            const netPct = document.getElementById('info-pct-net');
+            if (netVal) netVal.innerText = formatCurrency(netIncome);
+            if (netPct) netPct.innerText = totalComp > 0 ? ((netIncome / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const rppVal = document.getElementById('info-val-employee-rpp');
+            const rppPct = document.getElementById('info-pct-employee-rpp');
+            if (rppVal) rppVal.innerText = formatCurrency(info_employee_rpp);
+            if (rppPct) rppPct.innerText = totalComp > 0 ? ((info_employee_rpp / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const rrspVal = document.getElementById('info-val-employer-rrsp');
+            const rrspPct = document.getElementById('info-pct-employer-rrsp');
+            if (rrspVal) rrspVal.innerText = formatCurrency(info_employer_rrsp);
+            if (rrspPct) rrspPct.innerText = totalComp > 0 ? ((info_employer_rrsp / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const savingsCard = document.getElementById('info-tax-savings-card');
+            const savingsVal = document.getElementById('info-val-tax-savings');
+            if (savingsCard && savingsVal) {
+                if ((info_employee_rpp > 0 || info_employer_rrsp > 0) && taxSavings > 0 && !isRetiredMember) {
+                    savingsCard.classList.remove('hidden');
+                    savingsVal.innerText = formatCurrency(taxSavings);
+                } else {
+                    savingsCard.classList.add('hidden');
+                }
+            }
+
+            const fedVal = document.getElementById('info-val-fed');
+            const fedPct = document.getElementById('info-pct-fed');
+            if (fedVal) fedVal.innerText = formatCurrency(actual.finalFedTax);
+            if (fedPct) fedPct.innerText = totalComp > 0 ? ((actual.finalFedTax / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const bcVal = document.getElementById('info-val-bc');
+            const bcPct = document.getElementById('info-pct-bc');
+            if (bcVal) bcVal.innerText = formatCurrency(actual.finalBcTax);
+            if (bcPct) bcPct.innerText = totalComp > 0 ? ((actual.finalBcTax / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const cppVal = document.getElementById('info-val-cpp');
+            const cppPct = document.getElementById('info-pct-cpp');
+            if (cppVal) cppVal.innerText = formatCurrency(actual.totalCpp);
+            if (cppPct) cppPct.innerText = totalComp > 0 ? ((actual.totalCpp / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+            
+            const cpp2Badge = document.getElementById('info-cpp2-badge');
+            if (cpp2Badge) {
+                if (info_income > CONSTANTS_INFO.cppLimit1 && !isRetiredMember) {
+                    cpp2Badge.classList.remove('hidden');
+                } else {
+                    cpp2Badge.classList.add('hidden');
+                }
+            }
+
+            const eiVal = document.getElementById('info-val-ei');
+            const eiPct = document.getElementById('info-pct-ei');
+            if (eiVal) eiVal.innerText = formatCurrency(actual.totalEi);
+            if (eiPct) eiPct.innerText = totalComp > 0 ? ((actual.totalEi / totalComp) * 100).toFixed(2) + '%' : '0.00%';
+
+            const totalDed = document.getElementById('info-val-total-deductions');
+            if (totalDed) totalDed.innerText = formatCurrency(actual.finalFedTax + actual.finalBcTax + actual.totalCpp + actual.totalEi + info_employee_rpp);
+
+            const totalCompEl = document.getElementById('info-val-total-compensation');
+            if (totalCompEl) totalCompEl.innerText = formatCurrency(totalComp);
+
+            const barTakehome = document.getElementById('info-bar-takehome');
+            const barEmployeeRpp = document.getElementById('info-bar-employee-rpp');
+            const barEmployerRrsp = document.getElementById('info-bar-employer-rrsp');
+            const barFedTax = document.getElementById('info-bar-fedtax');
+            const barProvTax = document.getElementById('info-bar-provtax');
+            const barCpp = document.getElementById('info-bar-cpp');
+            const barEi = document.getElementById('info-bar-ei');
+
+            if (totalComp > 0) {
+                if (barTakehome) barTakehome.style.width = ((netIncome / totalComp) * 100) + '%';
+                if (barEmployeeRpp) barEmployeeRpp.style.width = ((info_employee_rpp / totalComp) * 100) + '%';
+                if (barEmployerRrsp) barEmployerRrsp.style.width = ((info_employer_rrsp / totalComp) * 100) + '%';
+                if (barFedTax) barFedTax.style.width = ((actual.finalFedTax / totalComp) * 100) + '%';
+                if (barProvTax) barProvTax.style.width = ((actual.finalBcTax / totalComp) * 100) + '%';
+                if (barCpp) barCpp.style.width = ((actual.totalCpp / totalComp) * 100) + '%';
+                if (barEi) barEi.style.width = ((actual.totalEi / totalComp) * 100) + '%';
+            }
+
+            const bracketsContainer = document.getElementById('info-brackets-container');
+            if (bracketsContainer) {
+                bracketsContainer.innerHTML = '';
+
+                const currentActiveBrackets = info_activeTab === 'federal' ? actual.fedTaxByBracket : actual.bcTaxByBracket;
+                const accentBorderClass = info_activeTab === 'federal' ? 'border-indigo-200 bg-indigo-50/40 shadow-sm' : 'border-sky-200 bg-sky-50/40 shadow-sm';
+                const accentBarClass = info_activeTab === 'federal' ? 'bg-indigo-600' : 'bg-sky-600';
+                const activeTextBadge = info_activeTab === 'federal' ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-sky-100 text-sky-700 border border-sky-200';
+
+                currentActiveBrackets.forEach((b) => {
+                    const limitText = b.max === Infinity ? 'No Limit' : formatCurrency(b.max);
+                    const netTaxableIncome = Math.max(0, info_income - info_employee_rpp - info_employer_rrsp);
+                    const pctFilled = b.max === Infinity 
+                        ? (netTaxableIncome > b.min ? 100 : 0)
+                        : Math.min(100, Math.max(0, ((netTaxableIncome - b.min) / (b.max - b.min)) * 100));
+
+                    const isActive = netTaxableIncome > b.min;
+                    const isCurrentLimit = netTaxableIncome >= b.min && netTaxableIncome < b.max;
+
+                    bracketsContainer.innerHTML += `
+                        <div class="relative border rounded-xl p-4 transition-all duration-200 ${
+                            isCurrentLimit 
+                              ? accentBorderClass
+                              : isActive 
+                                ? 'border-slate-200 bg-white' 
+                                : 'border-slate-100 opacity-40 bg-slate-50/50'
+                        }">
+                            <div class="absolute top-0 left-0 h-1 bg-slate-100 rounded-t-xl w-full overflow-hidden">
+                                <div style="width: ${pctFilled}%" class="h-full ${accentBarClass}"></div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[9px] font-extrabold uppercase text-slate-400 tracking-wider">${b.label}</span>
+                                        <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold ${
+                                            isCurrentLimit 
+                                              ? activeTextBadge
+                                              : isActive 
+                                                ? 'bg-slate-100 text-slate-600' 
+                                                : 'bg-slate-50 text-slate-400'
+                                        }">${(b.rate * 100).toFixed(2)}%</span>
+                                    </div>
+                                    <div class="text-xs font-extrabold text-slate-800 mt-1.5">
+                                        ${formatCurrency(b.min)} to ${limitText}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[9px] text-slate-400 font-bold block mb-0.5 uppercase tracking-wider">Tax inside bracket</span>
+                                    <div class="font-bold text-slate-800 text-xs">${formatCurrency(b.tax)}</div>
+                                    <div class="text-[9px] text-slate-400 mt-0.5">Taxable base: <strong class="text-slate-500 font-bold">${formatCurrency(b.taxable)}</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const bpaValLabel = document.getElementById('info-label-bpa-val');
+            if (bpaValLabel) bpaValLabel.innerText = formatCurrency(actual.fedBpa);
+
+            const cpp1Label = document.getElementById('info-meter-cpp1-label');
+            const cpp1Meter = document.getElementById('info-meter-cpp1');
+            if (cpp1Label) cpp1Label.innerText = formatCurrency(actual.cpp1) + ' / ' + formatCurrency(CONSTANTS_INFO.maxCpp1);
+            if (cpp1Meter) cpp1Meter.style.width = ((actual.cpp1 / CONSTANTS_INFO.maxCpp1) * 100) + '%';
+
+            const cpp2Label = document.getElementById('info-meter-cpp2-label');
+            const cpp2Meter = document.getElementById('info-meter-cpp2');
+            if (cpp2Label) cpp2Label.innerText = formatCurrency(actual.cpp2) + ' / ' + formatCurrency(CONSTANTS_INFO.maxCpp2);
+            if (cpp2Meter) cpp2Meter.style.width = ((actual.cpp2 / CONSTANTS_INFO.maxCpp2) * 100) + '%';
+
+            const eiLabel = document.getElementById('info-meter-ei-label');
+            const eiMeter = document.getElementById('info-meter-ei');
+            if (eiLabel) eiLabel.innerText = formatCurrency(actual.totalEi) + ' / ' + formatCurrency(CONSTANTS_INFO.maxEi);
+            if (eiMeter) eiMeter.style.width = ((actual.totalEi / CONSTANTS_INFO.maxEi) * 100) + '%';
+        }
+
+        function onStackAgeChange(value) {
+            stack_retirement_age = parseInt(value);
+            const badge = document.getElementById('stack-ra-badge');
+            if (badge) badge.innerText = "Age " + stack_retirement_age;
+
+            renderStackTimeline();
+        }
+
+        // Beautifully positions and sizes the timeline block layers based on active age
+        function renderStackTimeline() {
+            // Span limits: age 50 is 0%, age 70 is 100%
+            const minAge = 50;
+            const maxAge = 70;
+            const totalRange = maxAge - minAge;
+
+            function getLeftAndWidthPct(start, end) {
+                const clampStart = Math.max(minAge, Math.min(maxAge, start));
+                const clampEnd = Math.max(minAge, Math.min(maxAge, end));
+                const left = ((clampStart - minAge) / totalRange) * 100;
+                const width = ((clampEnd - clampStart) / totalRange) * 100;
+                return { left: left + '%', width: width + '%' };
+            }
+
+            // CPP Reduced: Spans from 60 to 65
+            const cppReducedCoords = getLeftAndWidthPct(60, 65);
+            const barCppReduced = document.getElementById('bar-cpp-reduced');
+            if (barCppReduced) {
+                barCppReduced.style.left = cppReducedCoords.left;
+                barCppReduced.style.width = cppReducedCoords.width;
+                if (stack_retirement_age > 60) {
+                    barCppReduced.classList.add('hidden');
+                } else {
+                    barCppReduced.classList.remove('hidden');
+                }
+            }
+
+            // CPP Unreduced: Spans from 65 to 70
+            const cppUnreducedCoords = getLeftAndWidthPct(65, 70);
+            const barCppUnreduced = document.getElementById('bar-cpp-unreduced');
+            if (barCppUnreduced) {
+                barCppUnreduced.style.left = cppUnreducedCoords.left;
+                barCppUnreduced.style.width = cppUnreducedCoords.width;
+            }
+
+            // Placeholder CPP
+            const placeholderCpp = document.getElementById('placeholder-cpp');
+            if (placeholderCpp) {
+                const limitAge = Math.min(60, stack_retirement_age);
+                const cppPlCoords = getLeftAndWidthPct(limitAge, 60);
+                placeholderCpp.style.left = cppPlCoords.left;
+                placeholderCpp.style.width = cppPlCoords.width;
+                if (limitAge >= 60) {
+                    placeholderCpp.classList.add('hidden');
+                } else {
+                    placeholderCpp.classList.remove('hidden');
+                }
+            }
+
+            // Bridge Benefit: Spans from Retirement Age to 65
+            const barBridge = document.getElementById('bar-bridge');
+            const placeholderBridge = document.getElementById('placeholder-bridge');
+            if (stack_retirement_age < 65) {
+                const bridgeCoords = getLeftAndWidthPct(stack_retirement_age, 65);
+                if (barBridge) {
+                    barBridge.style.left = bridgeCoords.left;
+                    barBridge.style.width = bridgeCoords.width;
+                    barBridge.classList.remove('hidden');
+                }
+                if (placeholderBridge) {
+                    const plCoords = getLeftAndWidthPct(50, stack_retirement_age);
+                    placeholderBridge.style.left = plCoords.left;
+                    placeholderBridge.style.width = plCoords.width;
+                    placeholderBridge.classList.remove('hidden');
+                }
+            } else {
+                if (barBridge) barBridge.classList.add('hidden');
+                if (placeholderBridge) {
+                    const plCoords = getLeftAndWidthPct(50, 65);
+                    placeholderBridge.style.left = plCoords.left;
+                    placeholderBridge.style.width = plCoords.width;
+                    placeholderBridge.classList.remove('hidden');
+                }
+            }
+
+            // Temporary Annuity: Spans from Retirement Age to 65
+            const barAnnuity = document.getElementById('bar-annuity');
+            const placeholderAnnuity = document.getElementById('placeholder-annuity');
+            if (stack_retirement_age < 65) {
+                const annuityCoords = getLeftAndWidthPct(stack_retirement_age, 65);
+                if (barAnnuity) {
+                    barAnnuity.style.left = annuityCoords.left;
+                    barAnnuity.style.width = annuityCoords.width;
+                    barAnnuity.classList.remove('hidden');
+                }
+                if (placeholderAnnuity) {
+                    const plAnnuityCoords = getLeftAndWidthPct(50, stack_retirement_age);
+                    placeholderAnnuity.style.left = plAnnuityCoords.left;
+                    placeholderAnnuity.style.width = plAnnuityCoords.width;
+                    placeholderAnnuity.classList.remove('hidden');
+                }
+            } else {
+                if (barAnnuity) barAnnuity.classList.add('hidden');
+                if (placeholderAnnuity) {
+                    const plAnnuityCoords = getLeftAndWidthPct(50, 65);
+                    placeholderAnnuity.style.left = plAnnuityCoords.left;
+                    placeholderAnnuity.style.width = plAnnuityCoords.width;
+                    placeholderAnnuity.classList.remove('hidden');
+                }
+            }
+
+            // OAS: Spans from 65 to 70
+            const oasCoords = getLeftAndWidthPct(65, 70);
+            const barOas = document.getElementById('bar-oas');
+            if (barOas) {
+                barOas.style.left = oasCoords.left;
+                barOas.style.width = oasCoords.width;
+            }
+            const placeholderOas = document.getElementById('placeholder-oas');
+            if (placeholderOas) {
+                const oasPlCoords = getLeftAndWidthPct(50, 65);
+                placeholderOas.style.left = oasPlCoords.left;
+                placeholderOas.style.width = oasPlCoords.width;
+            }
+
+            // Lifetime Benefit: Spans from Retirement Age to 70
+            const barLifetime = document.getElementById('bar-lifetime');
+            const placeholderLifetime = document.getElementById('placeholder-lifetime');
+            const lifetimeCoords = getLeftAndWidthPct(stack_retirement_age, 70);
+            if (barLifetime) {
+                barLifetime.style.left = lifetimeCoords.left;
+                barLifetime.style.width = lifetimeCoords.width;
+            }
+            if (placeholderLifetime) {
+                const plLifetimeCoords = getLeftAndWidthPct(50, stack_retirement_age);
+                placeholderLifetime.style.left = plLifetimeCoords.left;
+                placeholderLifetime.style.width = plLifetimeCoords.width;
+                if (stack_retirement_age <= 50) {
+                    placeholderLifetime.classList.add('hidden');
+                } else {
+                    placeholderLifetime.classList.remove('hidden');
+                }
+            }
+
+            // TFSA/Savings: Spans from Retirement Age to 70
+            const barSavings = document.getElementById('bar-savings');
+            const placeholderSavings = document.getElementById('placeholder-savings');
+            const savingsCoords = getLeftAndWidthPct(stack_retirement_age, 70);
+            if (barSavings) {
+                barSavings.style.left = savingsCoords.left;
+                barSavings.style.width = savingsCoords.width;
+            }
+            if (placeholderSavings) {
+                const plSavingsCoords = getLeftAndWidthPct(50, stack_retirement_age);
+                placeholderSavings.style.left = plSavingsCoords.left;
+                placeholderSavings.style.width = plSavingsCoords.width;
+                if (stack_retirement_age <= 50) {
+                    placeholderSavings.classList.add('hidden');
+                } else {
+                    placeholderSavings.classList.remove('hidden');
+                }
+            }
+        }
+
+        // MPP Group 5 Pension Calculations Engine
+        function onMppCalculate(source) {
+            const hasInput = document.getElementById('mpp-has-slider');
+            const pre2022Input = document.getElementById('mpp-pre2022-slider');
+            const post2022Input = document.getElementById('mpp-post2022-slider');
+            const ageInput = document.getElementById('mpp-age-slider');
+
+            let has = parseFloat(hasInput.value);
+            let pre2022 = parseFloat(pre2022Input.value);
+            let post2022 = parseFloat(post2022Input.value);
+            let age = parseInt(ageInput.value);
+
+            // Maintain the 35 year total service cap rule
+            if (source === 'pre' && (pre2022 + post2022) > 35) {
+                post2022 = Math.max(0, 35 - pre2022);
+                post2022Input.value = post2022;
+            } else if (source === 'post' && (pre2022 + post2022) > 35) {
+                pre2022 = Math.max(0, 35 - post2022);
+                pre2022Input.value = pre2022;
+            }
+
+            const totalService = pre2022 + post2022;
+
+            // Render labels
+            document.getElementById('mpp-has-text').innerText = formatCurrency(has);
+            document.getElementById('mpp-pre2022-text').innerText = pre2022.toFixed(1) + " Years";
+            document.getElementById('mpp-post2022-text').innerText = post2022.toFixed(1) + " Years";
+            document.getElementById('mpp-age-text').innerText = "Age " + age;
+
+            // MPP Group 5 Unreduced Qualification Criteria:
+            // 1. Age >= 60 with any service
+            // 2. Age >= 55 with 2+ years of service
+            // 3. Age >= 50 and Age + Total Service >= 80 (Rule of 80)
+            const qualifiesUnreduced = (age >= 60) || (age >= 55 && totalService >= 2) || (age >= 50 && (age + totalService) >= 80);
+
+            // Penalty Reduction Calculation
+            let reductionPre2022 = 0;
+            let reductionPost2022 = 0;
+
+            if (!qualifiesUnreduced && totalService >= 2) {
+                // Pre-2022 reduction: 3% or 5% per year before age 55 or Rule of 80, whichever results in lower reduction
+                // Firefighters with 10+ service retiring after 50 get the low 3% rate.
+                const preReductionRate = (totalService >= 10 && age >= 50) ? 0.03 : 0.05;
+                const yrsUnder55 = Math.max(0, 55 - age);
+                const yrsUnderRule80 = Math.max(0, 80 - (age + totalService));
+                reductionPre2022 = Math.min(yrsUnder55, yrsUnderRule80) * preReductionRate;
+
+                // Post-2022 reduction: 6.2% for each year under 60
+                reductionPost2022 = Math.max(0, 60 - age) * 0.062;
+            } else if (!qualifiesUnreduced && totalService < 2) {
+                // Prorated standard low service calculations
+                reductionPre2022 = Math.max(0, 60 - age) * 0.03;
+                reductionPost2022 = Math.max(0, 65 - age) * 0.052;
+            }
+
+            // Ensure caps
+            reductionPre2022 = Math.min(1, Math.max(0, reductionPre2022));
+            reductionPost2022 = Math.min(1, Math.max(0, reductionPost2022));
+
+            // Accrual Formulas
+            const ympe2026 = 74600;
+
+            // Pre-2022 Lifetime formula: (1.63% × HAS up to YMPE + 2.33% × HAS over YMPE) × years
+            const hasBelowYmpe = Math.min(has, ympe2026);
+            const hasAboveYmpe = Math.max(0, has - ympe2026);
+            const basePreLifetimeAnnual = ((0.0163 * hasBelowYmpe) + (0.0233 * hasAboveYmpe)) * pre2022;
+            const finalPreLifetimeAnnual = basePreLifetimeAnnual * (1 - reductionPre2022);
+
+            // Post-2022 Lifetime formula: 2.12% × HAS × years
+            const basePostLifetimeAnnual = 0.0212 * has * post2022;
+            const finalPostLifetimeAnnual = basePostLifetimeAnnual * (1 - reductionPost2022);
+
+            // Bridge Benefit Formulas
+            // Pre-2022 Bridge formula: 0.7% × HAS up to YMPE × years
+            const basePreBridgeAnnual = 0.007 * hasBelowYmpe * pre2022;
+            const finalPreBridgeAnnual = basePreBridgeAnnual * (1 - reductionPre2022);
+
+            // Post-2022 Bridge formula: 0.21% × HAS up to YMPE × years
+            const basePostBridgeAnnual = 0.0021 * hasBelowYmpe * post2022;
+            const finalPostBridgeAnnual = basePostBridgeAnnual * (1 - reductionPost2022);
+
+            const totalLifetimeMonthly = (finalPreLifetimeAnnual + finalPostLifetimeAnnual) / 12;
+            const totalBridgeMonthly = (finalPreBridgeAnnual + finalPostBridgeAnnual) / 12;
+            const pre65TotalMonthly = totalLifetimeMonthly + totalBridgeMonthly;
+
+            // Render output values
+            document.getElementById('mpp-payout-pre65').innerHTML = formatCurrency(pre65TotalMonthly) + '<span class="text-xs font-normal text-slate-300">/mo</span>';
+            document.getElementById('mpp-payout-pre65-annual').innerText = "Annual total: " + formatCurrency(pre65TotalMonthly * 12);
+
+            document.getElementById('mpp-payout-post65').innerHTML = formatCurrency(totalLifetimeMonthly) + '<span class="text-xs font-normal text-slate-300">/mo</span>';
+            document.getElementById('mpp-payout-post65-annual').innerText = "Annual total: " + formatCurrency(totalLifetimeMonthly * 12);
+
+            // Component Breakdowns
+            document.getElementById('mpp-calc-pre-lifetime').innerText = formatCurrency(finalPreLifetimeAnnual / 12) + '/mo';
+            document.getElementById('mpp-calc-pre-lifetime-yrs').innerText = "For " + pre2022.toFixed(1) + " years";
+
+            document.getElementById('mpp-calc-post-lifetime').innerText = formatCurrency(finalPostLifetimeAnnual / 12) + '/mo';
+            document.getElementById('mpp-calc-post-lifetime-yrs').innerText = "For " + post2022.toFixed(1) + " years";
+
+            document.getElementById('mpp-calc-bridge').innerText = formatCurrency(totalBridgeMonthly) + '/mo';
+
+            // Reduction Status display
+            const statusBadge = document.getElementById('mpp-badge-status');
+            const penaltyBox = document.getElementById('mpp-reduction-penalty-box');
+            if (qualifiesUnreduced) {
+                statusBadge.innerText = "Unreduced Payout";
+                statusBadge.className = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase";
+                if (penaltyBox) penaltyBox.classList.add('hidden');
+            } else {
+                statusBadge.innerText = "Reduced Payout";
+                statusBadge.className = "bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase";
+                if (penaltyBox) {
+                    penaltyBox.classList.remove('hidden');
+                    document.getElementById('mpp-penalty-pre-val').innerText = (reductionPre2022 * 100).toFixed(1) + "%";
+                    document.getElementById('mpp-penalty-post-val').innerText = (reductionPost2022 * 100).toFixed(1) + "%";
+                }
+            }
+        }
+
+        // Dynamic Inspector Function
+        function inspectLayer(layerId) {
+            const data = LAYER_DATA[layerId];
+            if (!data) return;
+
+            document.querySelectorAll('[id^="bar-"]').forEach(el => {
+                el.classList.remove('glow-active', 'ring-2', 'ring-indigo-500', 'ring-blue-500', 'ring-emerald-500');
+            });
+            const targetBtn = document.getElementById('bar-' + layerId);
+            if (targetBtn) {
+                const ringClass = layerId === 'savings' ? 'ring-blue-500' : 'ring-indigo-500';
+                targetBtn.classList.add('glow-active', 'ring-2', ringClass);
+            }
+
+            const iTitle = document.getElementById('inspect-title');
+            const iTimeline = document.getElementById('inspect-timeline');
+            const iBody = document.getElementById('inspect-body');
+
+            if (iTitle) iTitle.innerText = data.title;
+            if (iTimeline) iTimeline.innerText = data.timeline;
+            if (iBody) {
+                iBody.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-[9px] px-2.5 py-1 font-bold rounded-md ${data.color}">${data.category}</span>
+                    </div>
+                    ${data.desc}
+                `;
+            }
+        }
+
+        function highlightTableRow(target) {
+            const rows = ['row-ympe', 'row-ybe', 'row-cpp-rate', 'row-cpp-65', 'row-cpp-60', 'row-oas', 'row-oas-75'];
+            rows.forEach(id => {
+                const r = document.getElementById(id);
+                if (r) {
+                    r.classList.remove('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                }
+            });
+
+            if (target === 'oas') {
+                const targetRow = document.getElementById('row-oas');
+                const targetRow75 = document.getElementById('row-oas-75');
+                if (targetRow) {
+                    targetRow.classList.add('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                    targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                if (targetRow75) {
+                    targetRow75.classList.add('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                }
+            } else if (target === 'cpp') {
+                const targetRow = document.getElementById('row-cpp-65');
+                const targetRowEarly = document.getElementById('row-cpp-60');
+                if (targetRow) {
+                    targetRow.classList.add('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                    targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                if (targetRowEarly) {
+                    targetRowEarly.classList.add('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                }
+            } else if (target === 'ympe') {
+                const targetRow = document.getElementById('row-ympe');
+                if (targetRow) {
+                    targetRow.classList.add('bg-emerald-50/60', 'font-semibold', 'text-slate-900', 'transition-all', 'duration-300');
+                }
+            }
+        }
+
+        // Unified Tab Navigation Switcher
+        function switchTab(tabId, subTarget) {
+            document.querySelectorAll('.tab-content').forEach(element => {
+                element.classList.add('hidden');
+                element.classList.remove('block');
+            });
+
+            const targetContent = document.getElementById('content-' + tabId);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+                targetContent.classList.add('block');
+            }
+
+            const sectionTitle = document.getElementById('current-section-title');
+            const sectionDesc = document.getElementById('current-section-desc');
+            if (sectionTitle && sectionDesc && SECTION_META[tabId]) {
+                sectionTitle.innerText = SECTION_META[tabId].title;
+                sectionDesc.innerText = SECTION_META[tabId].desc;
+            }
+
+            const cardConfigs = {
+                'metric-card-oas': {
+                    tab: 'cpp',
+                    activeCard: 'bg-emerald-100/95 border-emerald-600 ring-4 ring-emerald-500/20 shadow-md border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full',
+                    inactiveCard: 'bg-emerald-50/80 border-emerald-300 hover:border-emerald-500 hover:bg-emerald-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm',
+                    activeBadge: 'text-[8px] font-black tracking-wider bg-emerald-600 text-white border border-emerald-700 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    inactiveBadge: 'text-[8px] font-black tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    activeBar: 'absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 transform scale-x-100 transition-transform duration-300',
+                    inactiveBar: 'absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300'
+                },
+                'metric-card-ympe': {
+                    tab: 'pension-map',
+                    activeCard: 'bg-indigo-100/95 border-indigo-600 ring-4 ring-indigo-500/20 shadow-md border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full',
+                    inactiveCard: 'bg-indigo-50/80 border-indigo-300 hover:border-indigo-500 hover:bg-indigo-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm',
+                    activeBadge: 'text-[8px] font-black tracking-wider bg-indigo-600 text-white border border-indigo-700 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    inactiveBadge: 'text-[8px] font-black tracking-wider text-indigo-800 bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    activeBar: 'absolute bottom-0 left-0 right-0 h-1 bg-indigo-600 transform scale-x-100 transition-transform duration-300',
+                    inactiveBar: 'absolute bottom-0 left-0 right-0 h-1 bg-indigo-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300'
+                },
+                'metric-card-rrsp': {
+                    tab: 'tax-infographic',
+                    activeCard: 'bg-teal-100/95 border-teal-600 ring-4 ring-teal-500/20 shadow-md border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full',
+                    inactiveCard: 'bg-teal-50/80 border-teal-300 hover:border-teal-500 hover:bg-teal-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm',
+                    activeBadge: 'text-[8px] font-black tracking-wider bg-teal-600 text-white border border-teal-700 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    inactiveBadge: 'text-[8px] font-black tracking-wider text-teal-800 bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    activeBar: 'absolute bottom-0 left-0 right-0 h-1 bg-teal-500 transform scale-x-100 transition-transform duration-300',
+                    inactiveBar: 'absolute bottom-0 left-0 right-0 h-1 bg-teal-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300'
+                },
+                'metric-card-mpp': {
+                    tab: 'mpp-calculator',
+                    activeCard: 'bg-amber-100/95 border-amber-600 ring-4 ring-amber-500/20 shadow-md border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full',
+                    inactiveCard: 'bg-amber-50/80 border-amber-300 hover:border-amber-500 hover:bg-amber-100/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-2 p-2.5 rounded-xl cursor-pointer text-left relative overflow-hidden group flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[72px] w-full shadow-sm',
+                    activeBadge: 'text-[8px] font-black tracking-wider bg-amber-600 text-white border border-amber-700 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    inactiveBadge: 'text-[8px] font-black tracking-wider text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full uppercase transition-all duration-300 shrink-0',
+                    activeBar: 'absolute bottom-0 left-0 right-0 h-1 bg-amber-500 transform scale-x-100 transition-transform duration-300',
+                    inactiveBar: 'absolute bottom-0 left-0 right-0 h-1 bg-amber-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300'
+                }
+            };
+
+            Object.keys(cardConfigs).forEach(cardId => {
+                const config = cardConfigs[cardId];
+                const cardEl = document.getElementById(cardId);
+                const badgeEl = cardEl ? cardEl.querySelector('[id^="badge-"]') : null;
+                const barEl = cardEl ? cardEl.querySelector('.absolute.bottom-0') : null;
+
+                if (!cardEl) return;
+
+                const isActive = config.tab === tabId;
+
+                if (isActive) {
+                    cardEl.className = config.activeCard;
+                    if (badgeEl) {
+                        badgeEl.innerText = "Active";
+                        badgeEl.className = config.activeBadge;
+                    }
+                    if (barEl) barEl.className = config.activeBar;
+                } else {
+                    cardEl.className = config.inactiveCard;
+                    if (badgeEl) {
+                        badgeEl.innerText = "Click";
+                        badgeEl.className = config.inactiveBadge;
+                    }
+                    if (barEl) barEl.className = config.inactiveBar;
+                }
+            });
+
+            if (tabId === 'cpp') {
+                highlightTableRow(subTarget);
+            }
+        }
+
+        // Run Initial State Calculations on window load
+        window.onload = function() {
+            switchTab('tax-infographic');
+            inspectLayer('savings');
+            onIncomeChange(221000);
+            onStackAgeChange(55);
+            onMppCalculate();
+        }
+    </script>
+
+</body>
+</html>
